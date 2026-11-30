@@ -3178,7 +3178,9 @@
         "cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs",
         "cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs",
         "cloud/terms.md",
-        "cloud/tests/Margo.Cloud.Orchestrator.Tests/RoomListeningTests.cs"
+        "cloud/tests/Margo.Cloud.Orchestrator.Tests/RoomListeningTests.cs",
+        "cloud/tests/Margo.Cloud.Orchestrator.Tests/RoomCoverageTests.cs",
+        "cloud/src/Margo.Cloud.Host/RoomListener.cs"
       ],
       "router_refs": [],
       "automation_refs": [],
@@ -3189,8 +3191,9 @@
       ],
       "maintainer_role": "Margo maintainers",
       "limitations": [
-        "Evidence is C# tests against fakes (RoomListeningTests), run by dotnet test; built, not verified in a tenant",
-        "Up to 8 rooms and 6 channels a pass, the newest messages of each; a failed pass is read again looking back at most six hours",
+        "Evidence is C# tests against fakes (RoomListeningTests, RoomCoverageTests), run by dotnet test; built, not verified in a tenant",
+        "Up to 8 rooms with new messages, 3 teams, 6 channels and 3 pages of a room a pass; each room keeps its own in-memory checkpoint, so what a pass could not read is read from there next pass (logged as partial, never quiet), looking back at most six hours",
+        "A busy channel cannot be filtered by time: one a pass could not finish is read again from its checkpoint and some messages may be shown twice",
         "She does not hear rooms she is not a member of or what is spoken in meetings, and the people in those rooms are not told when she reads",
         "In obo mode an observation run cannot read the manager's data; each run is a model run, billed like a turn",
         "Which messages matter is the model's judgment and is not evaluated"

@@ -399,12 +399,16 @@ lookup finds none), so the host can decide before a turn whether to sign the man
 
 ## Listening in rooms (Nov 25, 2026)
 
-`ListenAsync(getToken, since)` (per-instance hosting, backchannel on): looks up the manager, reads with `RoomReader`
-through Work IQ `fetch` with Margo's token (`/me/chats` ordered by last message, then each new group or meeting
-chat's newest messages; `/me/joinedTeams`, their channels and each channel's newest messages; at most 8 rooms, 6
-channels and 30 calls), keeps messages newer than `since` that are not hers, as plain text, and runs one unattended
-observation with the manager channel over all of them (counted against the daily limit). Returns a `RoomPass` with
-counts. Tests: `RoomListeningTests`.
+`ListenAsync(getToken, checkpoints)` (per-instance hosting, backchannel on): looks up the manager, reads with
+`RoomReader` through Work IQ `fetch` with Margo's token (`/me/chats` ordered by last message, then each group or
+meeting chat with something new; `/me/joinedTeams`, their channels and the channels' messages), each room from its own
+`RoomMark` in the listener's `RoomCheckpoints`, following `@odata.nextLink` to the checkpoint (at most 3 pages a room,
+8 further pages, 8 rooms with new messages, 3 teams, 6 channels, 39 calls). Keeps messages that are not hers, as plain
+text, and runs one unattended observation with the manager channel over all of them (counted against the daily
+limit). Only what was read and then observed (or found quiet) moves a checkpoint; a room a pass could not finish
+keeps its place (a chat keeps the unread gap and reads it next pass with `createdDateTime lt`), the rooms that waited
+longest go first, and the pass is `partial`. The room text is wrapped in a per-run random boundary (`DataBlock`).
+Returns a `RoomPass` with counts. Tests: `RoomListeningTests`, `RoomCoverageTests`.
 
 ## The manager in a room
 

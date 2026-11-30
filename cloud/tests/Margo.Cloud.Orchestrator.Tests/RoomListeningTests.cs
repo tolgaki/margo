@@ -108,18 +108,31 @@ public sealed class RoomListeningTests
         tool == "fetch" && PyNode.AsString(arguments["entityUrls"]![0])!.StartsWith(failingPath, StringComparison.Ordinal) ? failure() : Rooms(tool, arguments);
 
     [Fact]
-    public async Task An_unanswered_room_read_fails_the_pass_so_the_window_is_read_again()
+    public async Task An_unanswered_room_read_leaves_that_room_to_be_read_again_and_observes_the_rest()
     {
-        // An error is not an empty room: observing the rest and moving on would lose what was said there for good.
+        // An error is not an empty room: the room that did not answer keeps its checkpoint and is read next pass; the
+        // rooms that did answer are observed now, and not again.
         using var state = new TempState();
-        var (orchestrator, transport, model) = Create(state);
+        var (orchestrator, transport, model) = Create(state, FakeModel.Final("Nothing worth a note."), FakeModel.Final("Nothing worth a note."));
         transport.Answer = (tool, arguments) => RoomsWith("/chats/19:launch@thread.v2/messages",
             () => Task.FromException<JsonObject>(new Margo.Cloud.WorkIQ.TransportException("unavailable", 503)), tool, arguments);
-        var pass = await orchestrator.ListenAsync(Token, Since, Cancel);
-        Assert.Equal("failed", pass.Status);
+        var checkpoints = new RoomCheckpoints(Since);
+        var pass = await orchestrator.ListenAsync(Token, checkpoints, Cancel);
+        Assert.Equal(new RoomPass("partial", 1, 1, Behind: 1), pass);
         Assert.False(pass.Covered);
-        Assert.Empty(model.Requests);
-        Assert.DoesNotContain(transport.Calls, call => call.Tool == "create_entity");
+        var first = System.Text.RegularExpressions.Regex.Unescape(model.Requests[0].ToJsonString());
+        Assert.Contains("Product / Roadmap", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("Launch crew", first, StringComparison.Ordinal);
+        Assert.Equal(Since, checkpoints.Mark("19:launch@thread.v2").From);
+
+        // Next pass the room answers: it is read from where it stood, and the channel is not shown again.
+        transport.Answer = Rooms;
+        var again = await orchestrator.ListenAsync(Token, checkpoints, Cancel);
+        Assert.Equal(new RoomPass("listened", 1, 1), again);
+        var second = System.Text.RegularExpressions.Regex.Unescape(model.Requests[^1].ToJsonString());
+        Assert.Contains("Rafa: Let's slip the launch", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("Product / Roadmap", second, StringComparison.Ordinal);
+        Assert.True(again.Covered);
     }
 
     [Fact]
@@ -129,7 +142,25 @@ public sealed class RoomListeningTests
         var (orchestrator, transport, model) = Create(state);
         transport.Answer = (tool, arguments) => RoomsWith("/me/chats?$expand",
             () => Task.FromException<JsonObject>(new Margo.Cloud.WorkIQ.TransportException("throttled", 429)), tool, arguments);
-        var pass = await orchestrator.ListenAsync(Token, new DateTimeOffset(2026, 11, 25, 10, 0, 0, TimeSpan.Zero), Cancel);
+        var checkpoints = new RoomCheckpoints(new DateTimeOffset(2026, 11, 25, 10, 0, 0, TimeSpan.Zero));
+        var pass = await orchestrator.ListenAsync(Token, checkpoints, Cancel);
+        Assert.Equal("partial", pass.Status);
+        Assert.False(pass.Covered);
+        Assert.Empty(model.Requests);
+        // Rooms not listed are read from the old floor next time.
+        Assert.Equal(new DateTimeOffset(2026, 11, 25, 10, 0, 0, TimeSpan.Zero), checkpoints.Floor);
+    }
+
+    [Fact]
+    public async Task No_list_of_rooms_answered_fails_the_pass()
+    {
+        using var state = new TempState();
+        var (orchestrator, transport, model) = Create(state);
+        transport.Answer = (tool, arguments) => tool == "fetch" && PyNode.AsString(arguments["entityUrls"]![0]) is { } path
+                                                && (path.StartsWith("/me/chats?$expand", StringComparison.Ordinal) || path.StartsWith("/me/joinedTeams", StringComparison.Ordinal))
+            ? Task.FromException<JsonObject>(new Margo.Cloud.WorkIQ.TransportException("unavailable", 503))
+            : Rooms(tool, arguments);
+        var pass = await orchestrator.ListenAsync(Token, Since, Cancel);
         Assert.Equal("failed", pass.Status);
         Assert.Empty(model.Requests);
     }
@@ -162,12 +193,25 @@ public sealed class RoomListeningTests
     }
 
     [Fact]
-    public void Only_a_pass_that_read_everything_moves_the_window()
+    public async Task A_run_that_fails_before_any_note_reads_the_same_rooms_again()
+    {
+        using var state = new TempState();
+        var (orchestrator, _, _) = Create(state, new InvalidOperationException("model unavailable"));
+        var checkpoints = new RoomCheckpoints(Since);
+        var pass = await orchestrator.ListenAsync(Token, checkpoints, Cancel);
+        Assert.Equal("failed", pass.Status);
+        Assert.Equal(Since, checkpoints.Mark("19:launch@thread.v2").From);
+        Assert.Equal(Since, checkpoints.Floor);
+    }
+
+    [Fact]
+    public void Only_a_pass_that_read_every_room_counts_as_covered()
     {
         Assert.True(new RoomPass("listened").Covered);
         Assert.True(new RoomPass("quiet").Covered);
         Assert.False(new RoomPass("skipped").Covered);
         Assert.False(new RoomPass("failed").Covered);
+        Assert.False(new RoomPass("partial").Covered);
     }
 
     [Fact]

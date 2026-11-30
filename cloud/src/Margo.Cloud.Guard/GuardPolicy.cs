@@ -530,7 +530,7 @@ public static class GuardPolicy
     /// A Microsoft Graph paging or delta link (<c>@odata.nextLink</c>, <c>@odata.deltaLink</c>) as the relative path Work IQ
     /// takes, or null when <paramref name="value"/> is not one. The relative path then meets every path rule.
     /// </summary>
-    internal static string? RelativeGraphLink(JsonNode? value)
+    public static string? RelativeGraphLink(JsonNode? value)
     {
         if (PyNode.AsString(value) is not { } text)
         {

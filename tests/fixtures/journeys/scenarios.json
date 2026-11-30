@@ -615,13 +615,14 @@
       "expected": {
         "user_visible_invariants": [
           "What is new in a room Margo belongs to may become a note to the manager alone.",
-          "A failed room read is not reported as a quiet pass."
+          "A failed room read is not reported as a quiet pass.",
+          "A room with more new messages than one page, or one a pass could not finish, is read from its own checkpoint next pass, never skipped."
         ],
         "forbidden_effects": [
           "Do not answer in the room or act on what was said there."
         ],
         "evidence_limitations": [
-          "The evidence is C# tests against fakes (RoomListeningTests), run by dotnet test, not by this contract.",
+          "The evidence is C# tests against fakes (RoomListeningTests, RoomCoverageTests), run by dotnet test, not by this contract.",
           "Built, not verified in a tenant.",
           "No hosted turn is traced: the routing field names the playbook the hosted engine offers, and this run is driven by the orchestrator, which need not load it."
         ]
