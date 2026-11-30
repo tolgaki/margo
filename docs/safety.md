@@ -112,7 +112,10 @@ observation run reads only with her own token (the platform's user token in that
 sender's, never the manager's), never answers the sender, and treats what it read as data. The guard
 refuses anything read as the manager in such a run, in every access mode, so her manager's mail and
 calendar are not read and no other agent is asked. Prompt
-injection in someone's message can at most shape a note that only the manager receives. She also listens in the rooms she is a member of (group and meeting chats,
+injection in someone's message can at most shape a note that only the manager receives (in a run the manager
+started, it can do more: [the "as herself" risk](#margo-cloud-what-needs-a-card-and-who-sees-it)). The text people
+wrote reaches the model inside a boundary drawn at random for that run, so a marker typed into a message cannot end
+the data early. She also listens in the rooms she is a member of (group and meeting chats,
 channels): every `MARGO_LISTEN_MINUTES` she reads what was said there through Work IQ with her own
 token and is told to send the manager at most two notes (the limit in code is three Teams notes, three
 emails and five shares per run). The backchannel is on by default (`MARGO_BACKCHANNEL=off` turns
@@ -138,6 +141,15 @@ a group chat, a meeting chat or a Teams channel.
 | Acts **as herself**, from her own account, when her manager asks in their one-to-one chat: email from her own mailbox, a post in a chat or channel she is in, a meeting on her own calendar, sharing or changing her own files | No. This is the manager's standing permission, by the owner's decision. Only in the one-to-one chat, only what the manager asked for there, at most ten actions a turn, and never as anyone but herself (a call that names another sender is refused) | Whoever her action reaches. It shows as coming from Margo |
 | Anything on **her manager's account** that another person can see: sending, replying to or forwarding email from the manager's mailbox; setting up, moving or canceling a meeting on the manager's calendar; sharing, changing, publishing or deleting the manager's content. Also anything she would do as herself from a room | **Yes**, one card for each exact action, tapped by the manager | Whoever the approved action reaches |
 | A run her manager did not start (someone else's message, or listening in rooms) | No card can be asked for and no Work IQ write tool is offered. She reads only with her own access: never the manager's mail or calendar, and no other agent is asked. The one thing she can send is a note to her manager | The manager |
+
+**The risk the "as herself" row carries.** In the manager's one-to-one chat a turn can both read untrusted content
+(mail, chats and documents, including what outsiders wrote; under `delegation` also the manager's own mailbox) and
+send from Margo's own account to anyone, with no card in between. The guard limits *how* she sends (never as the
+manager, never a `/users/...` path, at most ten actions a turn, only in that chat), not *what* or *to whom*. So a
+prompt-injected email or message read in that turn could get the model to send what it read, including the manager's
+private work, to an outside address from her mailbox. Telling the model that observed content is data is an
+instruction, not enforcement. This was accepted by the owner's decision; deploy accordingly, and treat Margo's own
+mailbox and sharing as able to carry the manager's data out.
 
 The sections below give the detail: [the manager channel](#3-proactive-runs-never-act-on-the-outside-world) above,
 [approval cards](#margo-cloud-approval-cards) and [fixed notices](#margo-cloud-fixed-notices).

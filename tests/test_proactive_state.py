@@ -480,6 +480,37 @@ class StateTests(unittest.TestCase):
         with self.assertRaises(store.StateError):
             doctor.state_health("tenant:user", self.root / "state")
 
+    def test_doctor_reads_a_plugin_installs_personal_copies_first(self):
+        # A plugin install keeps preferences and the decision-log config in <install root>/margo/, outside the
+        # replaceable plugin folder; an installer install keeps them in the skill folders; an explicit path wins.
+        install = self.root / "installation"
+        skill_prefs = install / "skills" / "chief-of-staff" / "preferences.md"
+        skill_config = install / "skills" / "decision-log" / "config.md"
+        for path in (skill_prefs, skill_config):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# template\n", encoding="utf-8")
+
+        def configuration(*extra):
+            result = subprocess.run([sys.executable, str(SCRIPTS / "margo_doctor.py"),
+                                     "--account", "tenant:user", "--state-dir", str(self.root / "state"),
+                                     "--install-root", str(install)] + list(extra),
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)["configuration"]
+            return report["preferences"]["path"], report["decision_log"]["path"]
+
+        self.assertEqual(configuration(), (str(skill_prefs), str(skill_config)))
+        personal = install / "margo"
+        personal.mkdir()
+        (personal / "preferences.md").write_text("# mine\n", encoding="utf-8")
+        self.assertEqual(configuration(), (str(personal / "preferences.md"), str(skill_config)))
+        (personal / "decision-log-config.md").write_text("# mine\n", encoding="utf-8")
+        self.assertEqual(configuration(), (str(personal / "preferences.md"), str(personal / "decision-log-config.md")))
+        explicit = self.root / "explicit.md"
+        explicit.write_text("# explicit\n", encoding="utf-8")
+        self.assertEqual(configuration("--preferences", str(explicit), "--decision-config", str(explicit)),
+                         (str(explicit), str(explicit)))
+
     def test_cli_delivery_and_coverage_end_to_end(self):
         def invoke(*args):
             result = self.cli(*args)

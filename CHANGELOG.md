@@ -9,7 +9,8 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 - **Margo Cloud, in C# on .NET 10** (`cloud/`), self-hosted for Agent 365 with one container per hired Margo. Its
   state commands stay byte-compatible with the desktop helpers, judged by `tools/state_parity.py`. A preview, not for
   production: only provisioning, the router-to-instance path, delegated mail and calendar reads and a Teams reply
-  are verified in a test tenant. Everything else below is built and tested offline; see the Margo Cloud overview's
+  ran in a test tenant, on an earlier build; that run has not been repeated with this release's changes (platform
+  application pinning, the model request shape). Everything else below is built and tested offline; see the Margo Cloud overview's
   maturity table.
 - **Margo Cloud acts as herself with every Work IQ tool; her manager's account needs a card.** In the manager's
   one-to-one chat the model is offered Work IQ's write tools for her own account (her mailbox, calendar, chats
@@ -42,7 +43,10 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 - **The backchannel and listening.** When someone else messages, emails or copies Margo, and every
   `MARGO_LISTEN_MINUTES` in the chats and channels she belongs to (with her container kept running), she reads through Work
   IQ with her own token and may send the manager a note. She never answers those people. `MARGO_BACKCHANNEL`, a daily
-  cap (`MARGO_BACKCHANNEL_DAILY_RUNS`) and a per-conversation cooldown bound it.
+  cap (`MARGO_BACKCHANNEL_DAILY_RUNS`) and a per-conversation cooldown bound it. Each room keeps its own checkpoint:
+  a room with more new messages than a page is read to it, and one a pass could not finish (an unanswered read, too
+  many new messages, a limit on rooms, teams or channels) is read from where it stopped next pass and the pass is
+  logged as `partial`, never quiet. What people wrote reaches the model inside a boundary drawn at random per run.
 - **Other people get no reply.** Messages and mail from anyone but the manager are queued as untrusted requests;
   with `/replies acknowledge` the sender gets one fixed "passed this on" note per conversation.
 - **Access modes.** Delegation (the default) reads the manager's mail and calendar through Exchange delegation; on-
@@ -52,7 +56,9 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 - **Security, privacy and reliability.** Platform tokens are checked for issuer, calling application and reply host
   (Entra-issued deliveries are refused until `MARGO_PLATFORM_APP_IDS` names the platform's application); model requests ask the service to store nothing; replaced state versions expire after 30 days; voice signs in through its own single-page app;
   duplicate deliveries are dropped, turns in flight finish on shutdown, and the provisioner grants only the roles an
-  instance needs. Instructions are cacheable and token use is logged. `cloud/terms.md` describes what this version
+  instance needs. `build-image.sh` uploads a `git archive` snapshot of the commit, so ignored traces and
+  `skip-worktree` edits never reach the registry, and `.dockerignore` also excludes traces and filled-in
+  personalization. Instructions are cacheable and token use is logged. `cloud/terms.md` describes what this version
   does and keeps.
 
 ### Desktop Margo
@@ -63,6 +69,8 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 - **Office documents**: ask for a Word document, Excel workbook or PowerPoint presentation and Work IQ's document
   tools build it in your OneDrive. Sharing it with anyone else still needs approval.
 - **"What changed since…"** uses Microsoft Graph delta per source, then asks Copilot only about the changed items.
+  Triage "since yesterday" replays the shared inbox delta only when its checkpoint is at or before that baseline,
+  and otherwise reads the interval itself, so a sweep cannot hide mail the user never reviewed.
 - **New procedures**, each discovering its paths first and routing every write through approval: Viva Engage reads,
   meeting transcripts, people and org lookups, publishing to Copilot Pages or SharePoint, SharePoint approvals,
   access and version restore, and asking a Copilot agent.

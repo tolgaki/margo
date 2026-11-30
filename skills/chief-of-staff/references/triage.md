@@ -20,8 +20,13 @@ never archive, mark-read, reply, or delete without explicit approval.**
    - **Page within a budget.** Follow `@odata.nextLink` until the unread set is complete or the
      budget (default 5 pages) runs out. If a `nextLink` remains, say the triage covers the newest
      {n} items only and how far back it reaches; never report the bucket counts as complete.
-   - For "since yesterday" or "since my last triage", replay the inbox delta link instead of
-     re-reading the folder (`delta.md`), and classify only the changed items.
+   - For "since yesterday" or "since my last triage", the baseline is that moment, not the inbox
+     delta link. The link is shared with every hourly sweep, so it marks the last successful
+     collection, which may be after mail the user has never reviewed. Replay it (`delta.md`) only
+     when its stored `checkpoint_at` is at or before the baseline; then classify the changed items.
+     Otherwise read the folder for the interval itself, `$filter=receivedDateTime ge {baseline ISO}`
+     with `$orderby=receivedDateTime desc`, within the page budget above, and say how far back it
+     reaches if a `nextLink` remains. Never advance or store the delta link from this read.
 
 3. **Sweep Teams** — this is half the triage, not an optional extra. There is no unread feed, so
    build an attention queue from recency instead, and say that is what you did:

@@ -14,8 +14,8 @@ Microsoft Learn for "Agent 365" and "Frontier".
 
 | | |
 | --- | --- |
-| **Verified in a test tenant** | Provisioning; the router-to-instance path and agentic sign-in; reading the manager's mailbox and calendar through delegation; a reply in Teams |
-| **Built, not verified in a tenant** | Approval cards and approved sends; Office documents; the MCP C# SDK client and Work IQ's own tool descriptions; on-behalf-of access and the manager's sign-in; the manager channel and the backchannel (notes, emails and shares to the manager alone; observation runs; listening in rooms); answering the manager in a group chat or channel; queuing other people's messages, with the optional acknowledgment; `margo-state` parity with the desktop helpers (judged offline); voice; **Create instance** from the admin center; the state lease under concurrent turns |
+| **Verified in a test tenant, on an earlier build** | Provisioning; the router-to-instance path and agentic sign-in; reading the manager's mailbox and calendar through delegation; a reply in Teams. Not repeated on 1.3.0: since that run, deliveries need `MARGO_PLATFORM_APP_IDS` (no pinned delivery has run in a tenant) and the model request changed shape (run only against fakes), so treat this row as history until the [verification checklist](../cloud/src/Margo.Cloud.Host/VERIFY.md) passes on the build you deploy |
+| **Built, not verified in a tenant** | Acting as herself from her own account without a card; approval cards and approved sends; Office documents; the MCP C# SDK client and Work IQ's own tool descriptions; on-behalf-of access and the manager's sign-in; the manager channel and the backchannel (notes, emails and shares to the manager alone; observation runs; listening in rooms); answering the manager in a group chat or channel; queuing other people's messages, with the optional acknowledgment; `margo-state` parity with the desktop helpers (judged offline); voice; **Create instance** from the admin center; the state lease under concurrent turns |
 | **Not built** | Live meeting transcripts; scheduled briefs (morning brief, end of day) |
 
 [Known limits](#known-limits) has the details. Optional: the
@@ -306,7 +306,7 @@ and cannot read anything without the consent. Every step is idempotent; check ag
    | --- | --- |
    | Name | Margo |
    | Short description | Your chief of staff. Drafts and proposes; you approve what it sends for you. |
-   | Full description | A personal chief of staff that briefs, triages, preps meetings and drafts replies for the person who hires it. Works only for its manager. Email, meetings, posts and shares that reach other people run only after the manager approves that exact action on a card. Without a card it writes only to its manager: notes, email and files for them alone, and answers where they ask, including a group chat or channel where they @mention it, which everyone there can see. A manager can also turn on one fixed "passed this on" note to colleagues who write to it. |
+   | Full description | A personal chief of staff that briefs, triages, preps meetings and drafts replies for the person who hires it. Works only for its manager. Anything on the manager's account (their email, meetings and files) runs only after the manager approves that exact action on a card. When the manager asks in their one-to-one chat, it also acts as itself from its own account without a card: email from its own mailbox, posts in chats it is in, its own meetings and files, which can reach other people. Without a card it also writes to its manager alone and answers where they ask, including a group chat or channel where they @mention it, which everyone there can see. A manager can also turn on one fixed "passed this on" note to colleagues who write to it. |
    | Developer, website | Your organization; this repository's URL |
    | Terms of use, privacy | [`cloud/terms.md`](../cloud/terms.md) (or your own) |
    | Icons | `cloud/assets/` |
@@ -474,8 +474,8 @@ nothing. When the manager emails her, she answers them by email the same way.
 
 **In the room.** Margo also learns from conversations she is part of, not only from messages addressed to her: every
 `MARGO_LISTEN_MINUTES` she reads, through Work IQ with her own token, what was said since the last pass in the group
-chats, meeting chats and Teams channels she is a member of (up to 8 rooms and 6 channels a pass, the newest messages
-of each). If anything is new, one observation run looks at all of it, may investigate further, and is told to send the
+chats, meeting chats and Teams channels she is a member of (up to 8 rooms with new messages and 6 channels a pass, each
+read to where she last stopped, see the limits below). If anything is new, one observation run looks at all of it, may investigate further, and is told to send the
 manager at most two notes. A quiet pass runs no model. One-to-one chats, her own messages and older messages are left out.
 Listening needs the instance kept running (`azd env set MARGO_INSTANCE_MIN_REPLICAS 1`), since a container scaled to
 zero runs no timer; it then costs one always-on container per Margo.
@@ -488,8 +488,14 @@ zero runs no timer; it then costs one always-on container per Margo.
 | `MARGO_INSTANCE_MIN_REPLICAS` | `0` | Set `1` for listening |
 
 Limits: one observation run per conversation every ten minutes (later messages are read by the next run); this and the
-daily count are kept in the running container's memory and start again when it restarts; a listening
-pass that fails is read again next time, looking back at most six hours. An
+daily count are kept in the running container's memory and start again when it restarts. Each room keeps its own
+checkpoint (also in memory): a pass reads at most eight rooms with new messages, three teams, six channels and three
+pages of ten messages a room, and a room it could not read to its checkpoint (a read not answered, more new messages
+than that, or a room over a limit) is read from where it stopped next pass, the rooms that waited longest first. Such
+a pass logs `listen status=partial` with the number of rooms `behind`; it is never reported as quiet. A busy chat
+keeps the unread gap and is read without repeating what was shown; a busy channel cannot be filtered by time, so it is
+read again from its checkpoint and some of its messages may be shown twice. A room is read back at most six hours;
+anything older is given up, with a warning in the log. An
 observation run reads only with Margo's own access: in either mode the guard refuses anything read as the manager,
 so the manager's mail and calendar are not read. Messages addressed to her arrive as the platform delivers them (in
 Teams, usually @mentions); everything else in her rooms she reads when listening. Each run is a model run, billed like a turn. Not verified in a
@@ -599,7 +605,7 @@ successful one: rerun `azd provision`, then redeploy all instances.
 | `InvalidResourceLocation` at the start of provisioning | `AZURE_LOCATION` is not a real region | `azd env set AZURE_LOCATION westus3` (or another region with your model) |
 | "insufficient quota" or model not found | The model or version is not offered, or has no quota, in that region | Pick another model or region; check `az cognitiveservices usage list` |
 | Provisioning stops partway at role assignments | Contributor without RBAC Administrator | Get Owner, or add Role Based Access Control Administrator, and rerun |
-| `build-image.sh` refuses to build | Uncommitted changes, or the privacy check failed | Commit, or fix what `tools/check-clean.sh` reports |
+| `build-image.sh` refuses to build | Uncommitted changes, the privacy check failed, or not a git checkout | Commit, or fix what `tools/check-clean.sh` reports. It uploads a `git archive` snapshot of the commit, never the working tree, so ignored files (traces such as `calls.jsonl`, local configuration) and `skip-worktree` edits never reach the registry; `ALLOW_DIRTY=true` adds tracked changes for a test build, never untracked files |
 | The router keeps restarting with "the agent blueprint client ID is not set" | It was switched to the Margo image without a blueprint | Finish steps 2 and 3 |
 | Nothing reaches Margo; the router logs no activities | The messaging endpoint is not registered on the blueprint, or points elsewhere | `a365 setup blueprint --update-endpoint https://<router>/api/messages`; check the Developer Portal configuration |
 | Nothing reaches Margo; the router logs `JWT issuer not accepted: <issuer>` | Agent 365 signs with an issuer this version does not accept by default | If the issuer is Microsoft's and not another tenant's, `azd env set MARGO_EXTRA_TOKEN_ISSUERS "<issuer>"`, provision, then redeploy all. Never add another tenant's issuer |

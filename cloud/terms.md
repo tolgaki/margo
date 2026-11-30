@@ -34,6 +34,9 @@ and proposes actions. It is an AI, not a person, and it says so when asked.
   its own account (email from its own mailbox, a post in a chat or channel it is in, a meeting on its own
   calendar, its own files), it does it without a card. Other people see it as coming from Margo, not from you.
   It never sends as you this way, never does this from a group chat, and never in a run you did not start.
+  No card shows you what it sends first, and it can include what Margo read of your work. A message or email
+  it read in the same turn could try to steer it (prompt injection); Margo is told to treat such content as
+  data, but that is an instruction to the model, not a guarantee.
 - **Documents you ask for.** Margo creates a Word, Excel or PowerPoint file you ask for in its own
   OneDrive and shares it with you alone, without a card. Sharing it with anyone else needs your
   approval on a card.

@@ -6,14 +6,16 @@ product: not an official reference implementation, and not affiliated with, endo
 *MARGO: Managing Actions, Relationships, Goals and Obligations. An AI chief of staff for Microsoft 365.*
 
 Margo reads your Microsoft 365 mail, calendar, Teams chats, meeting recaps and documents through
-the Work IQ MCP server, works out what actually needs you, and puts every send one approval away.
-She prepares the meeting plan, accounts for what it displaces, and drafts the note to the people
-affected. She waits for your approval before making those changes.
+the Work IQ MCP server, works out what actually needs you, and puts every send made as you one
+approval away. She prepares the meeting plan, accounts for what it displaces, and drafts the note to
+the people affected. She waits for your approval before making those changes. (Margo Cloud also has
+her own account, and when you ask her in your private chat she acts from it without a card; see
+[the one rule](#the-one-rule).)
 
 | | What it is | Status | Start here |
 | --- | --- | --- | --- |
 | **Margo desktop** | GitHub Copilot CLI on your machine, with Margo's persona, skills and private local state | Stable for individual use, with community support ([what that means](SUPPORT.md)) (installers: 1.0.0; the `main` branch: 1.3.0, unreleased) | [Getting started](docs/getting-started.md) |
-| **Margo Cloud** | Self-hosted in your own Azure subscription as an Agent 365 agent with her own identity. She works for one manager, listens in the chats and channels she is in, and tells her manager what matters | Preview, not for production: the core chat-and-read path is verified in one test tenant; approval cards, documents and on-behalf-of access are built but not verified there ([maturity](docs/margo-cloud.md#maturity)) | [Margo Cloud overview](docs/margo-cloud.md) |
+| **Margo Cloud** | Self-hosted in your own Azure subscription as an Agent 365 agent with her own identity. She works for one manager, listens in the chats and channels she is in, and tells her manager what matters | Preview, not for production: the core chat-and-read path ran in one test tenant on an earlier build, not yet repeated on this one; approval cards, acting as herself, documents and on-behalf-of access are built but not verified there ([maturity](docs/margo-cloud.md#maturity)) | [Margo Cloud overview](docs/margo-cloud.md) |
 | **Learn Work IQ** | How to load Work IQ in a harness or a custom agent, its tools, identity, errors and writes, with Margo's code as the example | Guide | [Learn Work IQ](docs/work-iq/README.md) |
 
 **Needs:**
@@ -148,12 +150,19 @@ the synthetic core without connecting a real mailbox or installing into your nor
 
 **Propose, never act unilaterally.**
 
-Margo will never send an email, post to Teams, react, accept or decline a meeting, delete
+Desktop Margo will never send an email, post to Teams, react, accept or decline a meeting, delete
 anything, or change a work item without your explicit approval **of that specific action**. A
-summary is not consent. Reading is free; writing is not. (Margo Cloud asks on a card in Teams for each action; without a card it only
-writes to its own manager (a note, an email or a file shared with them alone), answers its manager in a group chat or
-channel where they @mention it, where everyone present sees the answer and any card, and sends one fixed notice; see
-[what needs a card, and who sees it](docs/safety.md#margo-cloud-what-needs-a-card-and-who-sees-it).)
+summary is not consent. Reading is free; writing is not.
+
+**Margo Cloud is different in one deliberate way.** Anything on *your* account (email from your mailbox, meetings on
+your calendar, your files) still runs only after you tap Approve on a card showing that exact action. But Margo Cloud
+also has her own account, and when you ask her in your one-to-one chat she acts **as herself without a card**: email
+from her own mailbox to anyone, posts in chats and channels she is in, meetings on her own calendar, her own files.
+What she sends is the model's choice; no card shows it to you first, and it can carry what she read of your work. A
+prompt-injected email or message she reads in that same turn could steer it. Without a card she also writes to you
+alone (a note, an email or a file), answers you in a group chat or channel where you @mention her, where everyone
+present sees the answer, and sends one fixed notice. The full list, and who sees each:
+[what needs a card, and who sees it](docs/safety.md#margo-cloud-what-needs-a-card-and-who-sees-it).
 
 There is a bounded exception for actions that are reversible *and* invisible to anyone else —
 mark-read, categorize, flag, archive, move between folders — which you can grant as a standing
