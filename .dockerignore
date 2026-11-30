@@ -1,5 +1,6 @@
 # The Margo Cloud image (cloud/Dockerfile) is built from the repository root. Never send private state, local
-# configuration or build outputs to the registry build.
+# configuration or build outputs to the registry build. cloud/scripts/build-image.sh uploads a git snapshot, which
+# already leaves out everything git ignores or hides; this list is the second line, for a build run by hand.
 .git
 **/__pycache__
 **/*.pyc
@@ -40,3 +41,13 @@ cloud/assets/
 cloud/out/
 cloud/artifacts/
 .memory-store-test-*
+# Work IQ traces and host logs (recipients, message bodies, queries), wherever they were written.
+**/calls.jsonl
+**/events.jsonl
+**/host.log
+# Personalization a --link install fills in place. The hosted engine never serves these two from the image (each
+# instance keeps its own copy); decision-log/config.md is served, so the image must carry the template, which
+# build-image.sh guarantees by building from the committed version.
+skills/chief-of-staff/preferences.md
+skills/chief-of-staff/commitments.md
+automations/

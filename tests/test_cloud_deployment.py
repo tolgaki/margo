@@ -6,7 +6,11 @@ with the rest of the desktop suite (Python 3.9+, standard library).
 """
 
 import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -322,7 +326,7 @@ class Deployment(unittest.TestCase):
         for source in re.findall(r"(?m)^COPY (?!--from)(.+) \S+$", dockerfile):
             for item in source.split():
                 self.assertTrue((ROOT / item).exists(), "COPY source %s does not exist" % item)
-        self.assertIn('--file "$CLOUD/Dockerfile"', read("scripts", "build-image.sh"))
+        self.assertIn('--file "$snapshot/context/cloud/Dockerfile" "$snapshot/context"', read("scripts", "build-image.sh"))
         for script in sorted((CLOUD / "scripts").glob("*.sh")):
             text = script.read_text(encoding="utf-8")
             self.assertNotIn("margo_autopilot", text, script.name)
@@ -349,3 +353,73 @@ class Deployment(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(os.name == "posix" and shutil.which("git") and shutil.which("tar"), "POSIX shell, git and tar")
+class ImageBuildSnapshot(unittest.TestCase):
+    """build-image.sh uploads a git snapshot: ignored traces and hidden (skip-worktree) edits never reach the registry."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="margo-image-build-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        repo = self.repo = self.tmp / "repo"
+        (repo / "cloud" / "scripts").mkdir(parents=True)
+        for name in ("build-image.sh", "lib.sh"):
+            shutil.copy(CLOUD / "scripts" / name, repo / "cloud" / "scripts" / name)
+        (repo / "cloud" / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
+        (repo / "VERSION").write_text("1.3.0\n", encoding="utf-8")
+        prefs = repo / "skills" / "decision-log" / "config.md"
+        prefs.parent.mkdir(parents=True)
+        prefs.write_text("template\n", encoding="utf-8")
+        (repo / ".gitignore").write_text("/calls.jsonl\n/host.log\n", encoding="utf-8")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "fixture")
+        # A --link install's filled-in copy, hidden from git status, and a trace git ignores.
+        self.git("update-index", "--skip-worktree", "skills/decision-log/config.md")
+        prefs.write_text("Owner: Dana Private\n", encoding="utf-8")
+        (repo / "calls.jsonl").write_text('{"to": "dana@example.com"}\n', encoding="utf-8")
+        (repo / "host.log").write_text("body: private\n", encoding="utf-8")
+        bin_dir = self.tmp / "bin"
+        bin_dir.mkdir()
+        self.seen = self.tmp / "seen"
+        # The fake az records the uploaded context's files and the content of the personal file in it.
+        fake_az = bin_dir / "az"
+        fake_az.write_text(
+            "#!/bin/sh\nfor last; do :; done\n"
+            "(cd \"$last\" && find . -type f | sort; echo ---; cat skills/decision-log/config.md) > \"%s\"\n" % self.seen,
+            encoding="utf-8")
+        (bin_dir / "azd").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        for tool in bin_dir.iterdir():
+            tool.chmod(0o755)
+        self.env = dict(os.environ, PATH="%s:%s" % (bin_dir, os.environ.get("PATH", "")),
+                        AZURE_CONTAINER_REGISTRY_ENDPOINT="margoexample.azurecr.io")
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.repo)] + list(args), check=True, capture_output=True)
+
+    def build(self, **env):
+        return subprocess.run(["sh", str(self.repo / "cloud" / "scripts" / "build-image.sh")],
+                              env=dict(self.env, **env), capture_output=True, text=True)
+
+    def test_the_upload_is_the_committed_tree_without_traces_or_hidden_edits(self):
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        files, _, prefs = self.seen.read_text(encoding="utf-8").partition("---\n")
+        self.assertNotIn("calls.jsonl", files)
+        self.assertNotIn("host.log", files)
+        self.assertIn("./cloud/Dockerfile", files)
+        self.assertEqual(prefs, "template\n")
+        self.assertIn("skip-worktree", result.stdout)
+
+    def test_a_dirty_checkout_is_refused_unless_a_test_build_is_asked_for(self):
+        (self.repo / "VERSION").write_text("1.3.1\n", encoding="utf-8")
+        refused = self.build()
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("uncommitted changes", refused.stderr)
+        self.assertFalse(self.seen.exists())
+        allowed = self.build(ALLOW_DIRTY="true")
+        self.assertEqual(allowed.returncode, 0, allowed.stderr)
+        files, _, prefs = self.seen.read_text(encoding="utf-8").partition("---\n")
+        self.assertNotIn("calls.jsonl", files)
+        self.assertEqual(prefs, "template\n")
