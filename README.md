@@ -1,7 +1,6 @@
 # Margo
 
-**An independent, personal open-source project that builds an assistant on Microsoft Work IQ. Not a Microsoft
-product: not an official reference implementation, and not affiliated with, endorsed by or supported by Microsoft.**
+**An independent, personal open-source project that builds an assistant on Work IQ.**
 
 *MARGO: Managing Actions, Relationships, Goals and Obligations. An AI chief of staff for Microsoft 365.*
 
