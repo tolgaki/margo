@@ -333,14 +333,20 @@ def main(argv=None):
     parser.add_argument("--snapshot", help="JSON export supplied by caller; no direct host access")
     parser.add_argument("--snapshot-max-age-seconds", type=int, default=86400,
                         help="older snapshot evidence is unknown, not healthy (default: 86400)")
-    parser.add_argument("--preferences", help="defaults to the selected install root's preferences")
-    parser.add_argument("--decision-config", help="defaults to the selected install root's decision config")
+    parser.add_argument("--preferences", help="defaults to <install root>/margo/preferences.md when it exists (a plugin install), else the installed skill's preferences.md")
+    parser.add_argument("--decision-config", help="defaults to <install root>/margo/decision-log-config.md when it exists (a plugin install), else the installed decision-log config.md")
     parser.add_argument("--strict", action="store_true", help="exit 1 if report is not healthy")
     args = parser.parse_args(argv)
     try:
         root = Path(args.install_root).expanduser()
-        preferences = Path(args.preferences).expanduser() if args.preferences else root / "skills/chief-of-staff/preferences.md"
-        decisions = Path(args.decision_config).expanduser() if args.decision_config else root / "skills/decision-log/config.md"
+        # A plugin install keeps personal copies outside the plugin's folder, under <root>/margo/.
+        personal = root / "margo"
+        preferences = (Path(args.preferences).expanduser() if args.preferences
+                       else personal / "preferences.md" if (personal / "preferences.md").is_file()
+                       else root / "skills/chief-of-staff/preferences.md")
+        decisions = (Path(args.decision_config).expanduser() if args.decision_config
+                     else personal / "decision-log-config.md" if (personal / "decision-log-config.md").is_file()
+                     else root / "skills/decision-log/config.md")
         config = {"preferences": configuration_fields(preferences, REQUIRED_PREFERENCES),
                   "decision_log": configuration_fields(decisions, REQUIRED_DECISION_CONFIG)}
         installation = inspect_installation_manifest(args.install_root)

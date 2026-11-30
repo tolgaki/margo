@@ -17,6 +17,16 @@ never archive, mark-read, reply, or delete without explicit approval.**
      the flagged items locally from the `flag` field you already selected.
    - Prefer items where the user is a direct (To) recipient over CC.
    - Pull full message bodies only for the items you'll actually draft against.
+   - **Page within a budget.** Follow `@odata.nextLink` until the unread set is complete or the
+     budget (default 5 pages) runs out. If a `nextLink` remains, say the triage covers the newest
+     {n} items only and how far back it reaches; never report the bucket counts as complete.
+   - For "since yesterday" or "since my last triage", the baseline is that moment, not the inbox
+     delta link. The link is shared with every hourly sweep, so it marks the last successful
+     collection, which may be after mail the user has never reviewed. Replay it (`delta.md`) only
+     when its stored `checkpoint_at` is at or before the baseline; then classify the changed items.
+     Otherwise read the folder for the interval itself, `$filter=receivedDateTime ge {baseline ISO}`
+     with `$orderby=receivedDateTime desc`, within the page budget above, and say how far back it
+     reaches if a `nextLink` remains. Never advance or store the delta link from this read.
 
 3. **Sweep Teams** — this is half the triage, not an optional extra. There is no unread feed, so
    build an attention queue from recency instead, and say that is what you did:
@@ -24,7 +34,8 @@ never archive, mark-read, reply, or delete without explicit approval.**
    - For chats that look live (or involve a VIP from `preferences.md`), fetch
      `/chats/{id}/messages?$top=20` — batch several URLs into one `workiq-fetch` call.
    - `workiq-retrieve` for @mentions and anything addressed to the user by name.
-   - For a precise "since yesterday" sweep use chat-message delta via `workiq-call_function`.
+   - For a precise "since yesterday" sweep, use a chat delta path only if `delta.md` discovery
+     finds one on this binding; otherwise this recency queue is a snapshot, and you say so.
 
    Load the `workiq` skill (call the `skill` tool with `workiq`) and follow its Teams triage
    reference for the exact shapes — it carries the full attention-queue procedure. **Never claim
@@ -59,8 +70,9 @@ never archive, mark-read, reply, or delete without explicit approval.**
    ```
 
 7. **On approval only**, execute batched actions via Work IQ (`workiq-update_entity` to mark read,
-   `workiq-do_action` / `workiq-create_entity` to reply/forward). Confirm what was done and what
-   remains.
+   `workiq-do_action` / `workiq-create_entity` to reply/forward). Marking read
+   (`/me/messages/{id}` with `{"isRead": true}`) and replying are well known; run
+   `workiq-get_schema` only for a path or field you aren't sure of. Confirm what was done and what remains.
 
 ## Guardrails
 - Re-confirm before any **bulk** action (e.g. "archive these 14?") — list or count them first.
