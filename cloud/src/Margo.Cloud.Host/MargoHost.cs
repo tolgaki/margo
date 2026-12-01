@@ -205,7 +205,7 @@ public static class MargoHost
         })));
         services.TryAddSingleton<MargoTurns>();
         services.TryAddSingleton<IVoiceTokens>(provider => new SdkVoiceTokens(provider.GetRequiredService<Microsoft.Agents.Authentication.IConnections>()));
-        if (settings.Instance is not null && settings.Backchannel && settings.ListenMinutes > 0)
+        if (settings.Instance is not null && settings.Backchannel && settings.Listen && settings.ListenMinutes > 0)
         {
             // Margo in the room: reads the chats and channels she is a member of, and tells her manager what matters.
             services.AddHostedService<RoomListener>();
@@ -277,6 +277,7 @@ public static class MargoHost
                 Logger = logger,
                 DailyRetentionDays = settings.DailyRetentionDays,
                 Backchannel = settings.Backchannel,
+                OwnActions = settings.OwnActions,
                 BackchannelDailyRuns = settings.BackchannelDailyRuns,
                 // Unset means none, not any: a file link in a question to Copilot is otherwise accepted for every tenant's
                 // SharePoint host, and a link is a way to carry data out. Set MARGO_SHAREPOINT_HOSTS to allow your own.

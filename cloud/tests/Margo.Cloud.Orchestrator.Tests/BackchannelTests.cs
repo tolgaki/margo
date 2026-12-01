@@ -88,7 +88,7 @@ public sealed class BackchannelTests
     public async Task In_the_one_to_one_chat_margo_acts_as_herself_with_every_work_iq_tool()
     {
         using var state = new TempState();
-        var delegated = new OrchestratorOptions { PrincipalAccess = PrincipalAccessModes.Delegation };
+        var delegated = new OrchestratorOptions { PrincipalAccess = PrincipalAccessModes.Delegation, OwnActions = true };
         var (orchestrator, transport, model) = Create(state, delegated,
             FakeModel.Response("r1", FakeModel.Call("workiq-do_action", OwnMail)),
             FakeModel.Final("I've sent Rafa the notes from my mailbox."));
@@ -107,6 +107,30 @@ public sealed class BackchannelTests
         Assert.Equal(("do_action", "/me/sendMail", "margo-token"), (name, PyNode.AsString(arguments["actionUrl"]), bearer));
     }
 
+    [Fact]
+    public async Task Without_MARGO_OWN_ACTIONS_she_is_offered_no_write_tool_and_sends_nothing_without_a_card()
+    {
+        // Off by default: the same request offers no Work IQ write tool and no "acting as yourself" instructions, and
+        // a write the model tries anyway does not leave.
+        using var state = new TempState();
+        var delegated = new OrchestratorOptions { PrincipalAccess = PrincipalAccessModes.Delegation };
+        Assert.False(delegated.OwnActions);
+        var (orchestrator, transport, model) = Create(state, delegated,
+            FakeModel.Response("r1", FakeModel.Call("workiq-do_action", OwnMail)),
+            FakeModel.Final("That needs your approval on a card."));
+        await Handle(orchestrator, Manager("personal", "Send Rafa the notes from your own mailbox."));
+
+        var request = model.Requests[0].ToJsonString();
+        Assert.Contains("\"name\":\"workiq-fetch\"", request, StringComparison.Ordinal); // read tools are offered, in this shape
+        foreach (var tool in (string[])["workiq-create_entity", "workiq-update_entity", "workiq-delete_entity", "workiq-do_action"])
+        {
+            Assert.DoesNotContain("\"name\":\"" + tool + "\"", request, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("# Acting as yourself", System.Text.RegularExpressions.Regex.Unescape(request), StringComparison.Ordinal);
+        Assert.Empty(Writes(transport));
+    }
+
     [Theory]
     // On the manager's account: theirs, not hers. It needs a card.
     [InlineData("""{"on_data_of": "principal", "actionUrl": "/me/sendMail", "jsonBody": "{\"message\": {\"subject\": \"Hi\"}}"}""", "needs their approval")]
@@ -117,7 +141,7 @@ public sealed class BackchannelTests
     public async Task Acting_as_herself_never_reaches_the_manager_s_account(string call, string because)
     {
         using var state = new TempState();
-        var delegated = new OrchestratorOptions { PrincipalAccess = PrincipalAccessModes.Delegation };
+        var delegated = new OrchestratorOptions { PrincipalAccess = PrincipalAccessModes.Delegation, OwnActions = true };
         var (orchestrator, transport, model) = Create(state, delegated,
             FakeModel.Response("r1", FakeModel.Call("workiq-do_action", call)), FakeModel.Final("I couldn't do that directly."));
         await Handle(orchestrator, Manager("personal", "Send it."));

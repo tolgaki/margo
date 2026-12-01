@@ -30,7 +30,7 @@ and proposes actions. It is an AI, not a person, and it says so when asked.
   shared with you, notes to you, answers to you in a group chat, one fixed notice), nothing outward runs
   without that tap; this is enforced in software. The project's
   [table of what needs a card and who can see it](../docs/safety.md#margo-cloud-what-needs-a-card-and-who-sees-it) lists every case.
-- **Acts as itself when you ask.** In your one-to-one chat, when you ask Margo to do something it can do from
+- **Acts as itself when you ask, if your deployment turns this on** (off by default). In your one-to-one chat, when you ask Margo to do something it can do from
   its own account (email from its own mailbox, a post in a chat or channel it is in, a meeting on its own
   calendar, its own files), it does it without a card. Other people see it as coming from Margo, not from you.
   It never sends as you this way, never does this from a group chat, and never in a run you did not start.

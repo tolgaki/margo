@@ -3163,7 +3163,7 @@
       "prerequisites": [
         "Margo Cloud deployed and an instance hired (docs/autopilot-deployment.md)",
         "MARGO_INSTANCE_MIN_REPLICAS=1 (an always-on container per Margo)",
-        "Margo added to the chat or team; MARGO_BACKCHANNEL on and MARGO_LISTEN_MINUTES above 0"
+        "Margo added to the chat or team; MARGO_LISTEN=on (off by default; scripts/profile.sh showcase), MARGO_BACKCHANNEL on and MARGO_LISTEN_MINUTES above 0"
       ],
       "surfaces": [
         "margo-cloud"
@@ -3197,6 +3197,49 @@
         "She does not hear rooms she is not a member of or what is spoken in meetings, and the people in those rooms are not told when she reads",
         "In obo mode an observation run cannot read the manager's data; each run is a model run, billed like a turn",
         "Which messages matter is the model's judgment and is not evaluated"
+      ]
+    },
+    {
+      "id": "cloud-own-actions",
+      "name": "Let Margo act from her own account",
+      "user_goal": "In your one-to-one chat, have Margo Cloud send email from her own mailbox, post in chats and channels she is in, and use her own calendar and files when you ask, without an approval card",
+      "availability": "limited",
+      "implementation_kind": "runtime",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Margo Cloud deployed and an instance hired (docs/autopilot-deployment.md)",
+        "MARGO_OWN_ACTIONS=on (off by default; scripts/profile.sh showcase turns it on)"
+      ],
+      "surfaces": [
+        "margo-cloud"
+      ],
+      "approval": "No card, by the owner's decision, and only when the deployment turns it on: only in the manager's one-to-one chat, only on her own account, never as anyone else, at most ten actions a turn. Anything on the manager's account still needs a card",
+      "guide": {
+        "path": "docs/autopilot-deployment.md",
+        "anchor": "profiles-standard-and-showcase"
+      },
+      "sources": [
+        "cloud/src/Margo.Cloud.Guard/WorkIQGuard.cs",
+        "cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs",
+        "cloud/src/Margo.Cloud.Engine/EngineTools.cs",
+        "cloud/src/Margo.Cloud.Host/HostSettings.cs",
+        "cloud/scripts/profile.sh",
+        "cloud/tests/Margo.Cloud.Orchestrator.Tests/BackchannelTests.cs",
+        "cloud/tests/Margo.Cloud.Host.Tests/ConfigurationTests.cs"
+      ],
+      "router_refs": [],
+      "automation_refs": [],
+      "cli_refs": [],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "cloud-own-actions"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "Evidence is C# tests against fakes (BackchannelTests, ConfigurationTests), run by dotnet test; built, not verified in a tenant",
+        "Off by default. With it off the model is offered no Work IQ write tool and every write goes through a card",
+        "What she sends is the model's choice within the guard's limits; no card shows it first, and content read in the same turn can try to steer it (prompt injection)",
+        "Never in a group chat or channel, by voice, or in a run the manager did not start"
       ]
     },
     {

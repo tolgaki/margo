@@ -423,3 +423,61 @@ class ImageBuildSnapshot(unittest.TestCase):
         files, _, prefs = self.seen.read_text(encoding="utf-8").partition("---\n")
         self.assertNotIn("calls.jsonl", files)
         self.assertEqual(prefs, "template\n")
+
+
+@unittest.skipUnless(os.name == "posix", "POSIX shell")
+class Profiles(unittest.TestCase):
+    """Listening and her own actions are off unless a deployment turns them on; scripts/profile.sh showcase does both."""
+
+    def test_both_switches_default_off_and_reach_every_instance(self):
+        parameters = json.loads(read("infra", "main.parameters.json"))["parameters"]
+        self.assertEqual(parameters["listen"], {"value": "${MARGO_LISTEN=off}"})
+        self.assertEqual(parameters["ownActions"], {"value": "${MARGO_OWN_ACTIONS=off}"})
+        main = read("infra", "main.bicep")
+        self.assertIn("param listen string = 'off'", main)
+        self.assertIn("param ownActions string = 'off'", main)
+        self.assertIn("{ name: 'MARGO_LISTEN', value: listen }", main)
+        self.assertIn("{ name: 'MARGO_OWN_ACTIONS', value: ownActions }", main)
+        settings = read("src", "Margo.Cloud.Host", "HostSettings.cs")
+        self.assertIn('Switch("MARGO_LISTEN")', settings)
+        self.assertIn('Switch("MARGO_OWN_ACTIONS")', settings)
+
+    def run_profile(self, *args):
+        tmp = Path(tempfile.mkdtemp(prefix="margo-profile-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        store = tmp / "env"
+        store.write_text('MARGO_LISTEN="on"\nAZURE_LOCATION="westus3"\n', encoding="utf-8")
+        fake = tmp / "azd"
+        # A fake azd: `env set NAME VALUE` records the value, `env get-values` prints them as azd does.
+        fake.write_text(
+            "#!/bin/sh\nstore=%s\n"
+            "if [ \"$1 $2\" = 'env set' ]; then grep -v \"^$3=\" \"$store\" > \"$store.new\" || true;"
+            " printf '%%s=\"%%s\"\\n' \"$3\" \"$4\" >> \"$store.new\"; mv \"$store.new\" \"$store\";"
+            " elif [ \"$1 $2\" = 'env get-values' ]; then cat \"$store\"; fi\n" % store, encoding="utf-8")
+        fake.chmod(0o755)
+        env = dict(os.environ, PATH="%s:%s" % (tmp, os.environ.get("PATH", "")))
+        result = subprocess.run(["sh", str(CLOUD / "scripts" / "profile.sh")] + list(args), env=env,
+                                capture_output=True, text=True)
+        return result, store.read_text(encoding="utf-8")
+
+    def test_showcase_turns_everything_on_and_standard_turns_it_back_off(self):
+        result, store = self.run_profile("showcase")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for line in ('MARGO_LISTEN="on"', 'MARGO_OWN_ACTIONS="on"', 'MARGO_INSTANCE_MIN_REPLICAS="1"', 'AZURE_LOCATION="westus3"'):
+            self.assertIn(line, store)
+        self.assertIn("tell the people in Margo's chats and channels", result.stdout)
+        self.assertIn("azd provision, then sh scripts/provisioner.sh redeploy-all", result.stdout)
+        result, store = self.run_profile("standard")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for line in ('MARGO_LISTEN="off"', 'MARGO_OWN_ACTIONS="off"', 'MARGO_INSTANCE_MIN_REPLICAS="0"'):
+            self.assertIn(line, store)
+        self.assertNotIn('"on"', store)
+
+    def test_no_profile_shows_the_settings_and_an_unknown_one_changes_nothing(self):
+        result, store = self.run_profile()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("MARGO_LISTEN=on\nMARGO_OWN_ACTIONS=(default)\n", result.stdout)
+        result, after = self.run_profile("everything")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+        self.assertEqual(after, 'MARGO_LISTEN="on"\nAZURE_LOCATION="westus3"\n')

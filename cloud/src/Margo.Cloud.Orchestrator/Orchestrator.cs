@@ -185,6 +185,14 @@ public sealed record OrchestratorOptions
     /// </summary>
     public bool Backchannel { get; init; } = true;
 
+    /// <summary>
+    /// Whether, in her manager's one-to-one chat, Margo may use Work IQ's write tools on her own account without a card
+    /// (email from her mailbox, posts in chats she is in, her own calendar and files). Off by default
+    /// (<c>MARGO_OWN_ACTIONS=on</c> turns it on): then every write that reaches anyone goes through an approval card, and
+    /// the model is offered no write tool. Never in a room, and never in a run the manager did not start.
+    /// </summary>
+    public bool OwnActions { get; init; }
+
     /// <summary>The most observation runs per instance per UTC day; later messages are only queued.</summary>
     public int BackchannelDailyRuns { get; init; } = 40;
 
@@ -681,9 +689,9 @@ public sealed class Orchestrator
                                     budget: new CallBudget(TurnCallBudget), principalAccess: Options.PrincipalAccess)
         {
             FileHosts = Options.FileHosts,
-            // In the one-to-one chat Margo may act as herself with every Work IQ tool. Not in a room: other people's
-            // words are in that conversation, and what she does there still goes through a card.
-            AllowsOwnWrites = !inRoom,
+            // With MARGO_OWN_ACTIONS on, in the one-to-one chat Margo may act as herself with every Work IQ tool. Not in a
+            // room: other people's words are in that conversation, and what she does there still goes through a card.
+            AllowsOwnWrites = Options.OwnActions && !inRoom,
         };
         if (inbound.ConversationId is null)
         {

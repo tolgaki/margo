@@ -1,10 +1,24 @@
 # Margo Cloud overview
 
-Margo Cloud is Margo as an agent in your own Microsoft 365 tenant: a C# (.NET 10) service you deploy
-into your own Azure subscription and publish through Microsoft Agent 365. Each person who hires her
-gets their own Margo, with her own account (mailbox, Teams presence, OneDrive), working for that one
-person, her **manager**. She uses the same persona and skills as desktop Margo, and reaches
-Microsoft 365 only through Work IQ.
+Margo Cloud shows Work IQ from a custom agent with its own identity: a C# (.NET 10) service you deploy into your own
+Azure subscription and publish through Microsoft Agent 365. Each Margo has her own account (mailbox, Teams presence,
+OneDrive) and works for one person, her **manager**, on the same job as desktop Margo: commitments, decision-ready
+briefs and the decision log. She reaches Microsoft 365 only through Work IQ.
+
+It is not a general-purpose agent and does not try to be one. It is an example to inspect and adapt: each Work IQ
+capability is shown doing real work, and each rule about what she may do is code you can read and change.
+
+| Work IQ capability | Where Margo Cloud shows it |
+| --- | --- |
+| Loading Work IQ as an MCP server from your own code | The official MCP C# SDK client, with Work IQ's own tool descriptions ([her tools](work-iq/margo-cloud-tools.md)) |
+| Reading with an agent's identity, and with the manager's | Her own token, Exchange delegation, or on-behalf-of ([identity](work-iq/identity-and-consent.md)) |
+| Writes a person approves | Approval cards that run the exact approved call once ([safety](safety.md#margo-cloud-approval-cards)) |
+| A policy layer between the model and every call | The guard: which token, which paths, which recipients ([tools](work-iq/margo-cloud-tools.md)) |
+| An agent acting from its own account | Email, posts, calendar and files as herself, with `MARGO_OWN_ACTIONS` on |
+| Reading the conversations an agent belongs to | Listening in her chats and channels, with `MARGO_LISTEN` on |
+
+The last two are off by default, because each reaches past what a card shows the manager. One step turns both on
+for a demo or a test tenant: the [showcase profile](autopilot-deployment.md#profiles-standard-and-showcase).
 
 It is a **preview** of an independent, personal open-source project: not a Microsoft product, not an official
 reference implementation, and not supported by Microsoft; help is best effort ([getting help](../SUPPORT.md)). Its core
@@ -12,7 +26,8 @@ path has run in one test tenant with fictional users. It is not for production u
 [deployment guide](autopilot-deployment.md) has the steps.
 
 Pages whose file names start with `autopilot` (the deployment guide, the design record, voice and
-instance containers) are Margo Cloud pages: Agent 365 calls this kind of agent an autopilot. New to the terms? See the [glossary](glossary.md).
+instance containers) are Margo Cloud pages: Agent 365 calls this kind of agent an autopilot, and these docs use the
+word only where Agent 365's setup does. New to the terms? See the [glossary](glossary.md).
 
 ## How it fits together
 
@@ -40,7 +55,7 @@ instance containers) are Margo Cloud pages: Agent 365 calls this kind of agent a
 | --- | --- |
 | The manager | Margo's answers in their one-to-one chat, and what she knows about them ("what do you know about me", "forget that") |
 | Margo | In `delegation` mode: the manager's mail and calendar, and what is shared with her own account, including the chats and channels she is a member of. With on-behalf-of: what the manager can see through Work IQ ([identity](work-iq/identity-and-consent.md)) |
-| Colleagues | What the manager approved on a card for them, and what Margo sends **as herself** when the manager asks in their one-to-one chat (email from her mailbox, posts in chats she is in, her own files): no card shows that first, and it can include what she read of the manager's work ([the risk](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it)). In a group chat or channel where the manager @mentions Margo, everyone there also sees her answer, which can include what the request needs from the manager's work, and any approval card she posts there, with the text it proposes ([who sees what, action by action](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it)). Nothing of the manager's otherwise. What they send Margo, and what they say in chats and channels she is a member of, she reads and may report to the manager; their messages to her are queued as untrusted requests, and they get at most a fixed "passed this on" note, if the manager turns it on |
+| Colleagues | What the manager approved on a card for them, and, with `MARGO_OWN_ACTIONS` on, what Margo sends **as herself** when the manager asks in their one-to-one chat (email from her mailbox, posts in chats she is in, her own files): no card shows that first, and it can include what she read of the manager's work ([the risk](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it)). In a group chat or channel where the manager @mentions Margo, everyone there also sees her answer, which can include what the request needs from the manager's work, and any approval card she posts there, with the text it proposes ([who sees what, action by action](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it)). Nothing of the manager's otherwise. What they send Margo, and what they say in chats and channels she is a member of, she reads and may report to the manager; their messages to her are queued as untrusted requests, and they get at most a fixed "passed this on" note, if the manager turns it on |
 | Your Azure administrators | Everyone's stored state: anyone with data access to the storage account can read every manager's records ([terms](../cloud/terms.md#privacy)) |
 | Microsoft 365 audit and your monitoring | Which operations ran, on what kind of resource, and their outcome; never message content |
 
@@ -53,14 +68,17 @@ manager's one-to-one chat (or the group chat where they asked) showing the exact
 Teams note in their one-to-one chat, an email to them, a file or a document shared with them, see
 [the backchannel](autopilot-deployment.md#the-backchannel)), her answers to the manager in a group chat or channel
 where they @mention her (everyone there sees the answer, and any card she posts there), one fixed notice, and
-what she does **as herself** when her manager asks in their one-to-one chat: with her own account she has every
-Work IQ tool there, so an email from her own mailbox or a post in a chat she is in goes out without a card.
+and, only when the deployment turns on `MARGO_OWN_ACTIONS` (off by default; part of the
+[showcase profile](autopilot-deployment.md#profiles-standard-and-showcase)), what she does **as herself** when her
+manager asks in their one-to-one chat: with her own account she has every Work IQ tool there, so an email from her own
+mailbox or a post in a chat she is in goes out without a card.
 The full list, with who can see each: [what needs a card, and who sees it](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it).
 
 ## What she does without being asked
 
 Margo's communication is with her manager, but she hears what happens around her. When someone
-messages, emails or copies her, and (when her container is kept running, `MARGO_INSTANCE_MIN_REPLICAS=1`) every 15 minutes in the
+messages, emails or copies her, and, when listening is turned on (`MARGO_LISTEN=on` with her container kept running; off
+by default, part of the [showcase profile](autopilot-deployment.md#profiles-standard-and-showcase)), every 15 minutes in the
 group chats, meeting chats and channels she is a member of, she reads what is new through Work IQ, looks into what might matter, and sends
 the manager a short note when it does. She never answers those people and does not tell them she is reading;
 their words are treated as data, so at most they shape a note that only the manager receives. Tell
@@ -74,7 +92,7 @@ the people who share chats with her: the [terms](../cloud/terms.md#privacy) say 
   and a Microsoft 365 Copilot license. Copilot Credits where your tenant meters Work IQ.
 - **Azure:** the router (always on, 0.25 vCPU), a Basic container registry, Log Analytics (capped at
   1 GB a day by default), storage, the chat model's tokens, Voice Live minutes if voice is on, and
-  each instance's container while it runs (scaled to zero when idle; kept running when she listens
+  each instance's container while it runs (scaled to zero when idle; kept running when listening is on
   in rooms).
 
 Everything is billed to your organization. No estimate is made here

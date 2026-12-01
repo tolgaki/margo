@@ -206,7 +206,9 @@ redeploy of all instances:
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `MARGO_BACKCHANNEL` | `on` | `off`: messages from others are only queued, and she does not listen in rooms |
-| `MARGO_LISTEN_MINUTES` | `15` | How often she reads her rooms; `0` turns listening off |
+| `MARGO_LISTEN` | `off` | `on`: she reads her rooms (`sh scripts/profile.sh showcase` sets it with the container kept running) |
+| `MARGO_LISTEN_MINUTES` | `15` | How often she reads her rooms when listening is on; `0` turns it off |
+| `MARGO_OWN_ACTIONS` | `off` | `on`: in the manager's 1:1 chat she acts from her own account without a card |
 | `MARGO_BACKCHANNEL_DAILY_RUNS` | `40` | Observation runs per instance per day |
 
 Whatever you change, notes go to the manager alone; reaching anyone else still needs an approval

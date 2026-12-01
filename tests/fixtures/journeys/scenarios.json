@@ -639,6 +639,43 @@
       }
     },
     {
+      "id": "cloud-own-actions",
+      "feature_id": "cloud-own-actions",
+      "title": "Act from her own account only when the deployment allows it",
+      "coverage_kind": "procedure-contract",
+      "source_fixture": "sources.json#margo-cloud-v1",
+      "routing": {
+        "expected_skills": [
+          "chief-of-staff"
+        ],
+        "forbidden_skills": []
+      },
+      "expected": {
+        "user_visible_invariants": [
+          "With MARGO_OWN_ACTIONS off, no Work IQ write tool is offered and nothing is sent without a card.",
+          "With it on, an action on her own account in the manager's one-to-one chat runs once with her own token, and anything on the manager's account or naming another sender is refused."
+        ],
+        "forbidden_effects": [
+          "Do not send as the manager, from a room, or in a run the manager did not start."
+        ],
+        "evidence_limitations": [
+          "The evidence is C# tests against fakes (BackchannelTests, ConfigurationTests), run by dotnet test, not by this contract.",
+          "Built, not verified in a tenant.",
+          "No hosted turn is traced: the routing field names the playbook the hosted engine offers."
+        ]
+      },
+      "evidence": {
+        "selectors": [],
+        "proves": [
+          "The catalog entry names C# test files that exist and states that the feature is not verified in a tenant."
+        ],
+        "does_not_prove": [
+          "Any tenant, Work IQ, Teams or model behavior.",
+          "That the C# tests pass: this contract does not run them."
+        ]
+      }
+    },
+    {
       "id": "cloud-group-answers",
       "feature_id": "cloud-group-answers",
       "title": "Answer the synthetic manager in a room",

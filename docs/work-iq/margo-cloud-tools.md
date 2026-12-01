@@ -13,8 +13,9 @@ A custom agent decides which tools its model sees. Margo Cloud gives the model t
 
 So Margo acts **as herself** directly, and **for her manager** only through a card:
 
-- **Her own account** (her mailbox, calendar, files and the chats she is in): in the manager's one-to-one chat the
-  model calls Work IQ's write tools itself, with no card. The guard allows this only in a turn the manager started
+- **Her own account** (her mailbox, calendar, files and the chats she is in): with `MARGO_OWN_ACTIONS` on (off by
+  default), in the manager's one-to-one chat the model calls Work IQ's write tools itself, with no card. With it off
+  the model is offered no write tool, and every write goes through a card. The guard allows this only in a turn the manager started
   there, at most ten actions a turn, and refuses a call whose body names another sender (`from`, `sender`), because
   with delegated access that would send as the manager.
 - **The manager's account** (`on_data_of: "principal"`): a write is refused when the model calls it. It runs only
@@ -44,10 +45,10 @@ For what each tool means to the manager, in plain words, see [trust and safety](
 
 | Run | Work IQ reads | Work IQ writes, as herself | `load_skill`, `read_skill_file` | `margo-state` | `office_requests` | `request_approval`, `create_document` | `tell_manager`, `share_with_manager` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| The manager talks to Margo in their 1:1 chat | Yes | **Yes**, no card | Yes | Yes | Yes | Yes | Yes |
+| The manager talks to Margo in their 1:1 chat | Yes | With `MARGO_OWN_ACTIONS` on: **yes**, no card. Off (default): no | Yes | Yes | Yes | Yes | Yes |
 | The manager @mentions her in a group chat or channel | Yes | No: other people's words are in that conversation | Yes | Yes | Yes | Yes | Yes |
 | Voice | Yes | No | Yes | Yes | Yes | No | No |
-| Observation runs (someone else messaged, emailed or copied her) and listening in rooms | Yes, with her own access only: nothing is read as the manager, in either access mode, and no other agent is asked | No | Yes | No: these runs don't open her state | No | No | Yes |
+| Observation runs (someone else messaged, emailed or copied her) and listening in rooms (`MARGO_LISTEN` on) | Yes, with her own access only: nothing is read as the manager, in either access mode, and no other agent is asked | No | Yes | No: these runs don't open her state | No | No | Yes |
 
 ## Limits
 

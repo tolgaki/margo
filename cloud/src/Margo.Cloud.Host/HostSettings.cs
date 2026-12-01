@@ -136,9 +136,19 @@ public sealed record HostSettings
     /// <summary><c>MARGO_BACKCHANNEL_DAILY_RUNS</c> (default 40): the most observation runs per instance per day.</summary>
     public int BackchannelDailyRuns { get; init; } = 40;
 
+    /// <summary><c>MARGO_LISTEN</c> (<c>off</c> by default, <c>on</c>): whether Margo reads the group chats, meeting chats
+    /// and channels she is a member of (<see cref="RoomListener"/>). Off by default: the people in those rooms are not
+    /// told. <c>scripts/profile.sh showcase</c> turns it on with the instance kept running.</summary>
+    public bool Listen { get; init; }
+
     /// <summary><c>MARGO_LISTEN_MINUTES</c> (default 15; 0 turns it off): how often Margo reads the rooms she is a member
-    /// of (<see cref="RoomListener"/>). Needs the backchannel on and the instance kept running.</summary>
+    /// of when <see cref="Listen"/> is on. Needs the backchannel on and the instance kept running.</summary>
     public int ListenMinutes { get; init; } = 15;
+
+    /// <summary><c>MARGO_OWN_ACTIONS</c> (<c>off</c> by default, <c>on</c>): whether, in her manager's one-to-one chat,
+    /// Margo may use Work IQ's write tools on her own account without a card. Off: every write that reaches anyone
+    /// goes through an approval card.</summary>
+    public bool OwnActions { get; init; }
 
     /// <summary><c>MARGO_EXTRA_SERVICE_HOSTS</c>: hosts Margo may reply to besides Microsoft's own (the SDK's built-in
     /// list), separated by spaces. Empty by default.</summary>
@@ -243,6 +253,14 @@ public sealed record HostSettings
             throw new HostStartupException("MARGO_MODEL_MAX_OUTPUT_TOKENS is not a number of at least 256: " + limit);
         }
 
+        // An on/off setting that is off unless set.
+        bool Switch(string name) => (Get(name) ?? "off").Trim().ToLowerInvariant() switch
+        {
+            "on" or "true" or "1" => true,
+            "off" or "false" or "0" or "" => false,
+            var other => throw new HostStartupException(name + " must be on or off: " + other),
+        };
+
         var backchannel = (Get("MARGO_BACKCHANNEL") ?? "on").Trim().ToLowerInvariant() switch
         {
             "on" or "true" or "1" => true,
@@ -256,6 +274,8 @@ public sealed record HostSettings
             throw new HostStartupException("MARGO_BACKCHANNEL_DAILY_RUNS is not a number: " + runs);
         }
 
+        var listenOn = Switch("MARGO_LISTEN");
+        var ownActions = Switch("MARGO_OWN_ACTIONS");
         var listenMinutes = 15;
         if (Get("MARGO_LISTEN_MINUTES") is { Length: > 0 } listen
             && !int.TryParse(listen, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out listenMinutes))
@@ -303,7 +323,9 @@ public sealed record HostSettings
             DailyRetentionDays = dailyRetention,
             Backchannel = backchannel,
             BackchannelDailyRuns = backchannelRuns,
+            Listen = listenOn,
             ListenMinutes = listenMinutes,
+            OwnActions = ownActions,
             MaxOutputTokens = maxOutputTokens,
             SharePointHosts = SplitList(Get("MARGO_SHAREPOINT_HOSTS")),
             ApplicationInsights = Get("APPLICATIONINSIGHTS_CONNECTION_STRING") is { Length: > 0 } insights ? insights : null,

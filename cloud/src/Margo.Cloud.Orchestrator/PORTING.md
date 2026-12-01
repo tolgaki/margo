@@ -449,6 +449,8 @@ Tests: `A_sent_action_is_not_sent_again_when_the_turn_s_state_cannot_be_saved`,
 
 ## Margo acts as herself; runs she was not asked for use her own access (Nov 27, 2026)
 
+Since Dec 1, 2026 this needs `OrchestratorOptions.OwnActions` (`MARGO_OWN_ACTIONS=on`), off by default.
+
 Deliberate deviations, by the owner's decision.
 
 - **Own-account writes.** `WorkIQGuard.AllowsOwnWrites` is set on the model's guard in a manager turn in the one-to-one

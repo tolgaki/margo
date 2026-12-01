@@ -57,10 +57,10 @@ def write_json(directory, name, data):
 class RealCatalogTests(unittest.TestCase):
     """The shipped catalog must validate cleanly against a synthetic, complete manifest."""
 
-    def test_real_catalog_has_exactly_81_features_matching_the_shared_contract(self):
+    def test_real_catalog_has_exactly_82_features_matching_the_shared_contract(self):
         catalog = load_real_catalog()
         ids = [f["id"] for f in catalog["features"]]
-        self.assertEqual(len(ids), 81)
+        self.assertEqual(len(ids), 82)
         self.assertEqual(set(ids), set(fc.EXPECTED_FEATURE_IDS))
         self.assertEqual(len(ids), len(set(ids)), "duplicate feature id present")
 
@@ -74,7 +74,7 @@ class RealCatalogTests(unittest.TestCase):
         self.assertEqual(
             {f["id"] for f in cloud},
             {"cloud-approval-cards", "cloud-manager-channel", "cloud-backchannel", "cloud-room-listening",
-             "cloud-group-answers", "cloud-documents", "cloud-voice"})
+             "cloud-own-actions", "cloud-group-answers", "cloud-documents", "cloud-voice"})
         for feature in cloud:
             with self.subTest(feature=feature["id"]):
                 tests = [s for s in feature["sources"]

@@ -12,9 +12,13 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
   ran in a test tenant, on an earlier build; that run has not been repeated with this release's changes (platform
   application pinning, the model request shape). Everything else below is built and tested offline; see the Margo Cloud overview's
   maturity table.
-- **Margo Cloud acts as herself with every Work IQ tool; her manager's account needs a card.** In the manager's
-  one-to-one chat the model is offered Work IQ's write tools for her own account (her mailbox, calendar, chats
-  and files) and uses them without a card. Anything on the manager's account still runs only from an approved
+- **Two showcase capabilities, off by default.** `MARGO_LISTEN` (reading the chats and channels she is in) and
+  `MARGO_OWN_ACTIONS` (acting from her own account without a card) each reach past what a card shows the manager, so
+  a deployment turns them on deliberately. `sh scripts/profile.sh showcase` turns both on, with the always-on
+  container listening needs; `standard` turns them back off.
+- **Margo Cloud can act as herself with every Work IQ tool; her manager's account needs a card.** With
+  `MARGO_OWN_ACTIONS` on, in the manager's one-to-one chat the model is offered Work IQ's write tools for her own
+  account (her mailbox, calendar, chats and files) and uses them without a card. Anything on the manager's account still runs only from an approved
   card. Not in a room, and not in a run someone else started: those runs now read only with her own access,
   never the manager's mail or calendar.
 - **Approval runs once, on what the card showed.** The record that an approved action was sent is saved to shared
@@ -83,6 +87,11 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
   group-writable folder.
 
 ### Documentation
+
+- Margo is presented as what she is: an open example that puts Work IQ to work on one job (commitments,
+  decision-ready briefs and the decision log), not a general-purpose agent. Desktop is a chief of staff for
+  builders; the Margo Cloud overview maps each Work IQ capability to where Margo shows it.
+- The deployment guide's step 6 checks the platform application's owner before `MARGO_PLATFORM_APP_IDS` is set.
 
 - **Learn Work IQ** (`docs/work-iq/`): loading it in a harness or a custom agent, identity and consent, a capability
   map, patterns, errors and recovery, and approved writes. `samples/harness/` and `cloud/samples/WorkIQHello` are the

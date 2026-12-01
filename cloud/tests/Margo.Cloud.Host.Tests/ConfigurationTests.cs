@@ -78,6 +78,28 @@ public sealed class ConfigurationTests
     }
 
     [Fact]
+    public void Listening_and_her_own_actions_are_off_unless_turned_on()
+    {
+        // Both reach past what a card shows the manager: listening reads rooms whose members are not told, and her own
+        // actions send from her account without a card. A deployment turns each on deliberately (scripts/profile.sh).
+        using var state = new TempState();
+        var environment = Complete(state);
+        var defaults = HostSettings.Load(Configuration(environment));
+        Assert.Equal((false, false, 15), (defaults.Listen, defaults.OwnActions, defaults.ListenMinutes));
+        environment["MARGO_LISTEN"] = "on";
+        environment["MARGO_OWN_ACTIONS"] = " ON ";
+        var showcase = HostSettings.Load(Configuration(environment));
+        Assert.Equal((true, true), (showcase.Listen, showcase.OwnActions));
+        environment["MARGO_LISTEN"] = "off";
+        environment["MARGO_OWN_ACTIONS"] = "";
+        var off = HostSettings.Load(Configuration(environment));
+        Assert.Equal((false, false), (off.Listen, off.OwnActions));
+        environment["MARGO_OWN_ACTIONS"] = "yes";
+        Assert.Equal("MARGO_OWN_ACTIONS must be on or off: yes",
+            Assert.Throws<HostStartupException>(() => HostSettings.Load(Configuration(environment))).Message);
+    }
+
+    [Fact]
     public void Settings_follow_the_python_defaults_and_the_instance_template()
     {
         using var state = new TempState();

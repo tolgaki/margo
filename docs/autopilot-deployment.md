@@ -46,7 +46,8 @@ Azure AI Services serves the chat model
 | Read her manager's mail and calendar (delegation mode), and what is shared with her own account, through the Work IQ guard | Send scheduled briefs (morning brief, end of day) |
 | Brief, triage, prep meetings and draft text | Answer anyone's email but her manager's |
 | Reach her manager directly, with no card: a Teams note in their 1:1 chat, an email to them alone, a file shared with them alone ([backchannel](#the-backchannel)) | Reach anyone else without a card |
-| Listen in the group chats, meeting chats and channels she is a member of, look into what matters and tell her manager; answer the manager's email by email | Hear rooms she is not a member of, or what is spoken in meetings |
+| With `MARGO_LISTEN` on ([profiles](#profiles-standard-and-showcase)): listen in the group chats, meeting chats and channels she is a member of, look into what matters and tell her manager. Always: answer the manager's email by email | Hear rooms she is not a member of, or what is spoken in meetings |
+| With `MARGO_OWN_ACTIONS` on ([profiles](#profiles-standard-and-showcase)): act as herself, from her own account, when her manager asks in their one-to-one chat (email from her mailbox, posts in chats she is in, her own calendar and files), with no card | Act as herself in a room, or in a run her manager did not start |
 | **After her manager approves each one on a card in Teams:** send email and replies from the manager's mailbox (as Margo on their behalf), set up, move or cancel meetings on the manager's calendar, and post Teams messages as herself in chats and channels she is in | Ask for approval from a voice call, or take a "yes" typed in chat or spoken as approval |
 | Create a Word document, Excel workbook or PowerPoint presentation her manager asks for, in her own OneDrive, and share it with the manager alone (no card) | Share a document with anyone else, or change one other people use, without a card |
 | Queue messages and mail other people send her, as untrusted requests for her manager | Reply to other people with a drafted answer (the `approve` reply setting acts as `none`) |
@@ -146,8 +147,8 @@ users.
 Everything is billed to your organization. Fixed while deployed: the router (always one replica, 0.25 vCPU), the
 container registry (Basic), Log Analytics ingestion (capped at 1 GB a day by default) and storage. Per use: the chat
 model's tokens (the `turn usage` log line shows them per turn), Voice Live minutes, and each instance's container
-while it runs (scaled to zero when idle, unless kept warm). Listening in rooms keeps each instance's container running
-(`MARGO_INSTANCE_MIN_REPLICAS=1`) and adds an observation run whenever a pass finds something new (at most
+while it runs (scaled to zero when idle, unless kept warm). Listening in rooms (`MARGO_LISTEN=on`, part of the
+showcase profile) keeps each instance's container running (`MARGO_INSTANCE_MIN_REPLICAS=1`) and adds an observation run whenever a pass finds something new (at most
 `MARGO_BACKCHANNEL_DAILY_RUNS` a day). Per hired Margo: her agent user's Microsoft 365 and
 Copilot licenses, and Copilot Credits where Work IQ is metered. No estimate is made here; use the Azure pricing
 calculator with your expected number of managers and turns.
@@ -306,7 +307,7 @@ and cannot read anything without the consent. Every step is idempotent; check ag
    | --- | --- |
    | Name | Margo |
    | Short description | Your chief of staff. Drafts and proposes; you approve what it sends for you. |
-   | Full description | A personal chief of staff that briefs, triages, preps meetings and drafts replies for the person who hires it. Works only for its manager. Anything on the manager's account (their email, meetings and files) runs only after the manager approves that exact action on a card. When the manager asks in their one-to-one chat, it also acts as itself from its own account without a card: email from its own mailbox, posts in chats it is in, its own meetings and files, which can reach other people. Without a card it also writes to its manager alone and answers where they ask, including a group chat or channel where they @mention it, which everyone there can see. A manager can also turn on one fixed "passed this on" note to colleagues who write to it. |
+   | Full description | A personal chief of staff that briefs, triages, preps meetings and drafts replies for the person who hires it. Works only for its manager. Anything on the manager's account (their email, meetings and files) runs only after the manager approves that exact action on a card. If the deployment turns it on, when the manager asks in their one-to-one chat it also acts as itself from its own account without a card: email from its own mailbox, posts in chats it is in, its own meetings and files, which can reach other people. Without a card it also writes to its manager alone and answers where they ask, including a group chat or channel where they @mention it, which everyone there can see. A manager can also turn on one fixed "passed this on" note to colleagues who write to it. |
    | Developer, website | Your organization; this repository's URL |
    | Terms of use, privacy | [`cloud/terms.md`](../cloud/terms.md) (or your own) |
    | Icons | `cloud/assets/` |
@@ -500,7 +501,8 @@ something owed, a change to their plans). If it may matter, she investigates wit
 conversation, related mail, meetings, documents) and sends one short note with what she found. Otherwise she sends
 nothing. When the manager emails her, she answers them by email the same way.
 
-**In the room.** Margo also learns from conversations she is part of, not only from messages addressed to her: every
+**In the room** (off by default; `MARGO_LISTEN=on`, or the [showcase profile](#profiles-standard-and-showcase)). Margo
+can also learn from conversations she is part of, not only from messages addressed to her: every
 `MARGO_LISTEN_MINUTES` she reads, through Work IQ with her own token, what was said since the last pass in the group
 chats, meeting chats and Teams channels she is a member of (up to 8 rooms with new messages and 6 channels a pass, each
 read to where she last stopped, see the limits below). If anything is new, one observation run looks at all of it, may investigate further, and is told to send the
@@ -512,7 +514,8 @@ zero runs no timer; it then costs one always-on container per Margo.
 | --- | --- | --- |
 | `MARGO_BACKCHANNEL` | `on` | `off`: messages from others are only queued, and Margo does not listen in rooms |
 | `MARGO_BACKCHANNEL_DAILY_RUNS` | `40` | Observation runs per instance per day, listening passes included; later ones are skipped |
-| `MARGO_LISTEN_MINUTES` | `15` | How often she reads her rooms; `0` turns listening off |
+| `MARGO_LISTEN` | `off` | `on`: she reads her rooms (needs the backchannel on and `MARGO_INSTANCE_MIN_REPLICAS=1`) |
+| `MARGO_LISTEN_MINUTES` | `15` | How often she reads her rooms when listening is on; `0` turns it off |
 | `MARGO_INSTANCE_MIN_REPLICAS` | `0` | Set `1` for listening |
 
 Limits: one observation run per conversation every ten minutes (later messages are read by the next run); this and the
@@ -528,6 +531,29 @@ observation run reads only with Margo's own access: in either mode the guard ref
 so the manager's mail and calendar are not read. Messages addressed to her arrive as the platform delivers them (in
 Teams, usually @mentions); everything else in her rooms she reads when listening. Each run is a model run, billed like a turn. Not verified in a
 tenant.
+
+### Profiles: standard and showcase
+
+Two capabilities reach past what a card shows the manager, so a deployment turns them on deliberately:
+
+| Setting | Off (default) | On |
+| --- | --- | --- |
+| `MARGO_LISTEN` | She reads only what is sent to her | She reads the group chats, meeting chats and channels she is in, and their members are not told |
+| `MARGO_OWN_ACTIONS` | Every write that reaches anyone goes through an approval card; the model is offered no write tool | In the manager's one-to-one chat she uses Work IQ's write tools on her own account with no card. What she reads in that turn can try to steer what she sends ([the risk](safety.md#margo-cloud-what-needs-a-card-and-who-sees-it)) |
+
+From `cloud/`, one step sets both, plus the always-on container listening needs:
+
+```sh
+sh scripts/profile.sh showcase   # MARGO_LISTEN=on, MARGO_OWN_ACTIONS=on, MARGO_INSTANCE_MIN_REPLICAS=1
+sh scripts/profile.sh standard   # all three back to the defaults
+sh scripts/profile.sh            # show what is set
+azd provision
+sh scripts/provisioner.sh redeploy-all
+```
+
+Use the showcase profile to see every Work IQ capability Margo has: in a test tenant, for a demo, or for a manager who
+has accepted both. Before you turn it on, tell the people in her chats and channels that she reads them. A profile
+is only these values; set any of them on its own to mix.
 
 ## Voice (optional)
 

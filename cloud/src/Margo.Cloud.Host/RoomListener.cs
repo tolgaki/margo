@@ -8,7 +8,7 @@ namespace Margo.Cloud.Host;
 /// <summary>
 /// Margo in the room: every <see cref="HostSettings.ListenMinutes"/> minutes, reads what was said in the rooms she is a
 /// member of that she has not read yet, each room from its own checkpoint, and lets her tell her manager what matters (<see cref="Orchestrator.Orchestrator.ListenAsync"/>).
-/// Runs only in per-instance hosting with the backchannel on; it needs the instance kept running
+/// Runs only in per-instance hosting with the backchannel and <c>MARGO_LISTEN</c> on; it needs the instance kept running
 /// (<c>instanceMinReplicas</c> 1), since a container scaled to zero runs no timer.
 /// </summary>
 /// <remarks>Nothing here checks whether the instance is suspended, and nothing could: an instance cannot
@@ -24,7 +24,7 @@ public sealed class RoomListener(Margo.Cloud.Orchestrator.Orchestrator orchestra
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (settings.Instance is not { } instance || settings.ListenMinutes <= 0 || !settings.Backchannel)
+        if (settings.Instance is not { } instance || !settings.Listen || settings.ListenMinutes <= 0 || !settings.Backchannel)
         {
             return;
         }

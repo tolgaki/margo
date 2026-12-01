@@ -325,6 +325,11 @@ the configured behavior (the image turns auto sign-in off) and only Margo's hand
 `MARGO_BACKCHANNEL` (`on`/`off`, default on) and `MARGO_BACKCHANNEL_DAILY_RUNS` (default 40) set the orchestrator's
 backchannel options; infra passes `backchannel` to every instance.
 
-`RoomListener` (a hosted service, per-instance hosting with the backchannel on and `MARGO_LISTEN_MINUTES` > 0) calls
-`ListenAsync` on a timer with Margo's agentic token, moving its watermark after each pass that did not fail (at most
-six hours back). `IVoiceTokens` is now registered whether or not voice is on.
+`RoomListener` (a hosted service, per-instance hosting with the backchannel on, `MARGO_LISTEN=on` and
+`MARGO_LISTEN_MINUTES` > 0) calls `ListenAsync` on a timer with Margo's agentic token, keeping a checkpoint per room
+(at most six hours back).
+
+`MARGO_LISTEN` and `MARGO_OWN_ACTIONS` (`on`/`off`, both off by default) gate listening and Margo's own-account writes
+(`OrchestratorOptions.OwnActions`, which sets the guard's `AllowsOwnWrites` in the manager's one-to-one chat). Both
+are deliberate settings with no Python counterpart; `scripts/profile.sh showcase` turns both on. With
+`MARGO_OWN_ACTIONS` off the turn is the recorded Python behavior again: no write tool is offered. `IVoiceTokens` is now registered whether or not voice is on.
