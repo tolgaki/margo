@@ -82,13 +82,18 @@ hits=$(scan '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
   | grep -vE ':[A-Za-z0-9]+@odata\.bind$' || true)   # the OData annotation (user@odata.bind) only; odata.org is an address
 report "no real email addresses" "$hits"
 
-# 2. GUIDs. Three are allowed and documented: the fixed public Azure DevOps
-#    resource id, the Windows installer's own AppId, and the Microsoft 365 Agents
-#    SDK's fixed public service-connection scope used by cloud/Dockerfile (the
-#    same value Microsoft's Agent 365 samples ship; not a tenant identifier).
+# 2. GUIDs. These are allowed and documented: the fixed public Azure DevOps
+#    resource id, the Windows installer's own AppId, and Microsoft's "Messaging
+#    Bot API Application" (5a807f24-...), the Microsoft 365 Agents SDK's fixed
+#    public service-connection scope in cloud/Dockerfile and the application
+#    Agent 365 delivers with. The deployment docs may also name it and the tenant
+#    that owns Microsoft's first-party applications (f8cdef31-...), so a deployer
+#    can check MARGO_PLATFORM_APP_IDS. Neither is a customer's tenant identifier.
+#    Both stay limited to those files.
 hits=$(scan '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}' \
   | grep -vi '499b84ac-1321-427f-aa17-267ca6975798' \
-  | grep -viE '^(cloud/Dockerfile|tools/check-clean\.sh):[0-9]+:5a807f24-c9de-44ee-a3a7-329e88a00ffc$' \
+  | grep -viE '^(cloud/Dockerfile|tools/check-clean\.sh|docs/autopilot-deployment\.md|cloud/src/Margo\.Cloud\.Host/VERIFY\.md):[0-9]+:5a807f24-c9de-44ee-a3a7-329e88a00ffc$' \
+  | grep -viE '^(tools/check-clean\.sh|docs/autopilot-deployment\.md|cloud/src/Margo\.Cloud\.Host/VERIFY\.md):[0-9]+:f8cdef31-a31e-4b4a-93e4-5f571e91255a$' \
   | grep -vi 'b7e4b0a1-3c5d-4e2a-9f17-6d8c2a5e9b34' || true)
 report "no tenant/org/channel GUIDs" "$hits"
 

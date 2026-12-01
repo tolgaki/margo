@@ -124,6 +124,9 @@ must_flag "noncast name in reply example" "no personal names outside"        lea
 
 # --- GUIDs -------------------------------------------------------------------
 must_flag "bare tenant GUID"              "no tenant/org/channel GUIDs"      leak.md "tenant 7f2a91b4-3c8d-4e15-9a62-1d5f8b3c7e04"
+# The platform application and Microsoft's first-party tenant are allowed only in the files that document them.
+must_flag "platform app id elsewhere"     "no tenant/org/channel GUIDs"      notes.md "app 5a807f24-c9de-44ee-a3a7-329e88a00ffc"
+must_flag "first-party tenant elsewhere"  "no tenant/org/channel GUIDs"      notes.md "tenant f8cdef31-a31e-4b4a-93e4-5f571e91255a"
 
 # --- Things that must NOT trip it -------------------------------------------
 must_pass "OData bind annotation"    ok.md '{"user@odata.bind": "https://graph.microsoft.com/v1.0/users/1"}'

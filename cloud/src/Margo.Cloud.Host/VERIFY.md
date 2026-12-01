@@ -43,7 +43,10 @@ other than Bot Framework's or your tenant's Entra issuers. Record the issuer. Ad
 only if it is Microsoft's and not another tenant's, and report it so the default list can include it.
 
 Record the platform's application: with `MARGO_PLATFORM_APP_IDS` empty the first message is refused and the router
-logs `Platform token refused from application <id>` once. Confirm the ID is Agent 365's, set
+logs `Platform token refused from application <id>` once. Confirm the ID's owner with
+`az ad sp show --id <id> --query "{name:displayName, ownerTenant:appOwnerOrganizationId}" -o table`: accept it only
+if the owner is `f8cdef31-a31e-4b4a-93e4-5f571e91255a`, Microsoft's first-party tenant (in the test tenant it was the
+Messaging Bot API Application, `5a807f24-c9de-44ee-a3a7-329e88a00ffc`; record the ID you see if it differs). Set
 `MARGO_PLATFORM_APP_IDS` to it, provision, redeploy all, and send another message: it must be answered. A
 refusal logged as `JWT is a person's token (scp)` or `JWT caller application not accepted` means Agent 365 delivers
 with a kind of token this check does not expect; record the log line.

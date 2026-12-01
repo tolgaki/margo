@@ -421,11 +421,39 @@ and never sent again: check Sent Items or the calendar.
 
 **First, name the platform's application.** Until `MARGO_PLATFORM_APP_IDS` is set, the router refuses every
 Entra-issued delivery: any application registered in your tenant can get its own token for the blueprint, so the
-token alone does not show that the caller is Agent 365, and an activity names its own sender. Send Margo one
-message; the router logs `Platform token refused from application <id>`. Look that ID up in Entra (Enterprise
-applications) and confirm it is Microsoft's Agent 365 delivery application, not one registered in your tenant. Then
-`azd env set MARGO_PLATFORM_APP_IDS <id>`, `azd provision`, and redeploy all instances
-(`sh scripts/provisioner.sh redeploy-all` from `cloud/`). The first message is not answered; the next one is.
+token alone does not show that the caller is Agent 365, and an activity names its own sender.
+
+In the test tenant the platform's application was Microsoft's **Messaging Bot API Application**,
+`5a807f24-c9de-44ee-a3a7-329e88a00ffc`, the same ID `cloud/Dockerfile` uses as its service-connection scope. Check it
+in your tenant before you trust it. Check the ID your router actually logs too; it may differ:
+
+1. Send Margo one message. The router logs `Platform token refused from application <id>`:
+
+   ```sh
+   az containerapp logs show -n <router app> -g <resource group> --tail 200 | grep -i 'Platform token refused'
+   ```
+
+2. Check who owns that application:
+
+   ```sh
+   az ad sp show --id <id> --query "{name:displayName, ownerTenant:appOwnerOrganizationId}" -o table
+   ```
+
+   Accept it only if `ownerTenant` is `f8cdef31-a31e-4b4a-93e4-5f571e91255a`, the tenant that owns Microsoft's
+   first-party applications. The test tenant's answer was `Messaging Bot API Application` and that tenant. If it shows
+   your own tenant's ID (`az account show --query tenantId -o tsv`) or any other tenant, stop: an application someone
+   registered can be given any display name, so the owner, not the name, is the check.
+
+3. Set it, provision and redeploy all instances (from `cloud/`):
+
+   ```sh
+   azd env set MARGO_PLATFORM_APP_IDS <id>
+   azd provision
+   sh scripts/provisioner.sh redeploy-all
+   ```
+
+The first message is not answered; the next one is. Setting the ID before the first message saves that refused
+message, but only once you have checked its owner as in step 2.
 
 As the manager, open a chat with **the instance you hired** (by the name you gave it, not the
 "Margo" app itself) and try:
@@ -545,7 +573,7 @@ Details, the custom voice and limits: [Voice](autopilot-voice.md).
 | --- | --- |
 | See what Margo read | Application Insights traces named `workiq`: subject, tool, a path template such as `/users/{user}/messages/{id}` (no identifiers, names or query text), status and outcome. No message content |
 | See what a turn cost | The `turn usage input= cached= output= reasoning= rounds= tool_calls=` log line, one per model turn |
-| Name the platform's application | Required before the first conversation ([step 6](#6-first-conversation)). While `MARGO_PLATFORM_APP_IDS` is empty the router refuses Entra-issued deliveries and logs `Platform token refused from application <id>`. Confirm the ID is Agent 365's, then `azd env set MARGO_PLATFORM_APP_IDS <id>` (several: separated by spaces), provision, redeploy all |
+| Name the platform's application | Required before the first conversation ([step 6](#6-first-conversation)). While `MARGO_PLATFORM_APP_IDS` is empty the router refuses Entra-issued deliveries and logs `Platform token refused from application <id>`. Confirm the ID's owner is Microsoft's first-party tenant (`az ad sp show --id <id> --query appOwnerOrganizationId`, expect `f8cdef31-a31e-4b4a-93e4-5f571e91255a`; in the test tenant it was the Messaging Bot API Application, `5a807f24-c9de-44ee-a3a7-329e88a00ffc`), then `azd env set MARGO_PLATFORM_APP_IDS <id>` (several: separated by spaces), provision, redeploy all |
 | Allow file links to your tenant | Until this is set, a file link in a question to Copilot is refused for every host. `azd env set MARGO_SHAREPOINT_HOSTS "contoso.sharepoint.com contoso-my.sharepoint.com"` (your own hosts), provision, redeploy all |
 | See her state | Storage account › containers named `margo-i-…`, one per hired Margo, with each manager's state under its own prefix. `state.zip` is current; `daily/` holds one copy per day |
 | Ship a change | Commit, then `azd provision` (it builds and pins a new image for the router and the provisioner), then redeploy all |
@@ -610,7 +638,7 @@ successful one: rerun `azd provision`, then redeploy all instances.
 | Nothing reaches Margo; the router logs no activities | The messaging endpoint is not registered on the blueprint, or points elsewhere | `a365 setup blueprint --update-endpoint https://<router>/api/messages`; check the Developer Portal configuration |
 | Nothing reaches Margo; the router logs `JWT issuer not accepted: <issuer>` | Agent 365 signs with an issuer this version does not accept by default | If the issuer is Microsoft's and not another tenant's, `azd env set MARGO_EXTRA_TOKEN_ISSUERS "<issuer>"`, provision, then redeploy all. Never add another tenant's issuer |
 | Every turn fails with "Something failed on my side" right after upgrading | The model deployment refuses the request shape (reasoning settings, or the replayed conversation with `store: false`, which has not been run against a live model) | Check the `turn failed` entry for the status code. `azd env set MARGO_MODEL_REASONING_EFFORT none`, provision, redeploy all; if it persists, report it |
-| Nothing reaches Margo; the router logs `Platform token refused from application <id>`, `JWT caller application not accepted` or `JWT is a person's token (scp)` | `MARGO_PLATFORM_APP_IDS` is empty or does not name the application Agent 365 delivers with | Take the application ID from the log line and, if it is Microsoft's platform application, set `MARGO_PLATFORM_APP_IDS` to it ([step 6](#6-first-conversation)) |
+| Nothing reaches Margo; the router logs `Platform token refused from application <id>`, `JWT caller application not accepted` or `JWT is a person's token (scp)` | `MARGO_PLATFORM_APP_IDS` is empty or does not name the application Agent 365 delivers with | Take the application ID from the log line, check its owner (`az ad sp show --id <id> --query appOwnerOrganizationId` must be `f8cdef31-a31e-4b4a-93e4-5f571e91255a`, Microsoft's first-party tenant), and set `MARGO_PLATFORM_APP_IDS` to it ([step 6](#6-first-conversation)) |
 | The instance answers 400 and logs `ServiceUrl host is not in the configured allowed hosts` | Agent 365's reply address is not one of the hosts the SDK knows as Microsoft's | If the host is Microsoft's, `azd env set MARGO_EXTRA_SERVICE_HOSTS "<host>"`, provision, redeploy all. Never add a host you do not recognize |
 | Margo says she is busy with an earlier request | A long turn for the same manager is still running elsewhere | Wait; messages in the same container queue behind it |
 | A hire never gets a container; the provisioner logs `MaxInstancesExceeded` | The instance cap is reached | Raise `MARGO_MAX_INSTANCES`, provision, then `sh scripts/provisioner.sh enqueue ensure <agent-identity-id> <agent-user-id>` |
