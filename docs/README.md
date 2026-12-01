@@ -3,11 +3,12 @@
 ## Choose your path
 
 Margo is an independent, personal open-source project, not a Microsoft product or an official reference
-implementation: an AI chief of staff for Microsoft 365, built to show how an agent can read and write Microsoft 365
-through Work IQ. It comes in two forms that share the
-persona and skills. **Margo desktop** runs in GitHub Copilot CLI on your machine; most of this
-documentation describes it. **Margo Cloud** runs in your own Azure subscription as an Agent 365 agent
-with her own identity ([overview](margo-cloud.md)). Nobody runs either one for you.
+implementation. It shows what Work IQ can do by putting all of it to work on one job: tracking commitments, writing
+decision-ready briefs, and keeping a decision log, with every send made as you one approval away. It comes in two
+forms that share the persona and skills. **Margo desktop**, a chief of staff for builders, runs in GitHub Copilot CLI
+on your machine; most of this documentation describes it. **Margo Cloud** shows Work IQ from a custom agent with its
+own identity, in your own Azure subscription through Agent 365 ([overview](margo-cloud.md)). Nobody runs either one
+for you.
 
 You do not need to understand the Python core to use Margo, or connect a real mailbox to contribute.
 

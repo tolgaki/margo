@@ -2,19 +2,27 @@
 
 **An independent, personal open-source project that builds an assistant on Work IQ.**
 
-*MARGO: Managing Actions, Relationships, Goals and Obligations. An AI chief of staff for Microsoft 365.*
+*MARGO: Managing Actions, Relationships, Goals and Obligations.*
 
-Margo reads your Microsoft 365 mail, calendar, Teams chats, meeting recaps and documents through
-the Work IQ MCP server, works out what actually needs you, and puts every send made as you one
-approval away. She prepares the meeting plan, accounts for what it displaces, and drafts the note to
-the people affected. She waits for your approval before making those changes. (Margo Cloud also has
-her own account, and when you ask her in your private chat she acts from it without a card; see
-[the one rule](#the-one-rule).)
+Margo shows what Work IQ can do, end to end, by putting all of it to work on one demanding job: keeping track of what
+you owe and are owed, and turning a day of Microsoft 365 into decisions. She reads your mail, calendar, Teams chats,
+meeting recaps and documents through the Work IQ MCP server, and keeps what a search alone cannot:
+
+- **Commitments, tracked.** What you promised and what you are waiting on, found in mail, chats and meetings, aged
+  and cited, with the ones she *suspects* kept apart from the ones you *confirmed*.
+- **Decision-ready briefs.** A recommendation on every line, each claim linked to its source, and a plain statement of
+  what she could not read, so a brief that missed your mail never looks complete.
+- **Decisions, logged.** What the team decided and why, kept apart from the discussion that led there.
+- **Every send made as you, one approval away.** She drafts the reply, prepares the meeting change and shows what it
+  displaces, then waits for your yes on that exact action.
+
+It is an open example to read, run and fork, not a product: every rule about what she may do is in the code and the
+docs, where you can check it and change it for your own policies.
 
 | | What it is | Status | Start here |
 | --- | --- | --- | --- |
-| **Margo desktop** | GitHub Copilot CLI on your machine, with Margo's persona, skills and private local state | Stable for individual use, with community support ([what that means](SUPPORT.md)) (installers: 1.0.0; the `main` branch: 1.3.0, unreleased) | [Getting started](docs/getting-started.md) |
-| **Margo Cloud** | Self-hosted in your own Azure subscription as an Agent 365 agent with her own identity. She works for one manager, listens in the chats and channels she is in, and tells her manager what matters | Preview, not for production: the core chat-and-read path ran in one test tenant on an earlier build, not yet repeated on this one; approval cards, acting as herself, documents and on-behalf-of access are built but not verified there ([maturity](docs/margo-cloud.md#maturity)) | [Margo Cloud overview](docs/margo-cloud.md) |
+| **Margo desktop** | A chief of staff for builders: GitHub Copilot CLI on your machine, with Margo's persona, skills and private local state. Beside the briefs and commitments, she reads pull requests, Azure DevOps work items and community channels | Stable for individual use, with community support ([what that means](SUPPORT.md)) (installers: 1.0.0; the `main` branch: 1.3.0, unreleased) | [Getting started](docs/getting-started.md) |
+| **Margo Cloud** | Work IQ from a custom agent with its own identity, self-hosted in your own Azure subscription through Agent 365: the MCP C# SDK, a guard on every call, approval cards, and per-manager state. The same commitments and briefs, for one manager each. Listening in rooms and acting from her own account are off unless you choose the [showcase profile](docs/autopilot-deployment.md#profiles-standard-and-showcase) | Preview, not for production: the core chat-and-read path ran in one test tenant on an earlier build, not yet repeated on this one; approval cards, acting as herself, documents and on-behalf-of access are built but not verified there ([maturity](docs/margo-cloud.md#maturity)) | [Margo Cloud overview](docs/margo-cloud.md) |
 | **Learn Work IQ** | How to load Work IQ in a harness or a custom agent, its tools, identity, errors and writes, with Margo's code as the example | Guide | [Learn Work IQ](docs/work-iq/README.md) |
 
 **Needs:**
@@ -153,9 +161,10 @@ Desktop Margo will never send an email, post to Teams, react, accept or decline 
 anything, or change a work item without your explicit approval **of that specific action**. A
 summary is not consent. Reading is free; writing is not.
 
-**Margo Cloud is different in one deliberate way.** Anything on *your* account (email from your mailbox, meetings on
-your calendar, your files) still runs only after you tap Approve on a card showing that exact action. But Margo Cloud
-also has her own account, and when you ask her in your one-to-one chat she acts **as herself without a card**: email
+**Margo Cloud can be different in one deliberate way.** Anything on *your* account (email from your mailbox, meetings
+on your calendar, your files) runs only after you tap Approve on a card showing that exact action. Margo Cloud also
+has her own account, and a deployment can turn on (`MARGO_OWN_ACTIONS`, off by default; part of the showcase profile)
+that when you ask her in your one-to-one chat she acts **as herself without a card**: email
 from her own mailbox to anyone, posts in chats and channels she is in, meetings on her own calendar, her own files.
 What she sends is the model's choice; no card shows it to you first, and it can carry what she read of your work. A
 prompt-injected email or message she reads in that same turn could steer it. Without a card she also writes to you
