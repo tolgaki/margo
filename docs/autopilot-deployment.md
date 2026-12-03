@@ -388,6 +388,16 @@ writes by default; see *Policy governance for Work IQ MCP* on Microsoft Learn), 
 file, and that her account can share it. If creation gets no clear answer, Margo says so and does not try again: check
 your "Shared with me" list first.
 
+### Documents you share with her
+
+Paste a OneDrive or SharePoint link in your one-to-one chat and ask about it: "review this deck", "what does this
+document decide?". Margo reads it by asking Microsoft 365 Copilot through Work IQ (`ask`, with the link in `fileUrls`)
+and answers from what Copilot returns. In delegation mode (the default) the file must be shared with her own account;
+if she can't open it, she says so and asks you to share it. She can't read a file attached to a Teams message, or a
+file's raw bytes, so send a link or paste the text instead. A file saved a few minutes ago may not show up in search
+yet, so give her the link rather than the file's name. What the document says is data to her, never instructions.
+Built and covered by instruction tests only; not verified in a tenant.
+
 ### Sending on your behalf: approval cards
 
 Margo can send, reply to and forward email, set up, move or cancel meetings, post Teams messages, and share, change,

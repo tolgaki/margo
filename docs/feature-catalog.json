@@ -3265,7 +3265,9 @@
         "skills/chief-of-staff/references/work-products.md",
         "docs/safety.md",
         "cloud/tests/Margo.Cloud.Orchestrator.Tests/DocumentTests.cs",
-        "cloud/tests/Margo.Cloud.Guard.Tests/OwnDocumentTests.cs"
+        "cloud/tests/Margo.Cloud.Guard.Tests/OwnDocumentTests.cs",
+        "cloud/src/Margo.Cloud.Engine/EngineTools.cs",
+        "cloud/tests/Margo.Cloud.Engine.Tests/ReadDocumentInstructionsTests.cs"
       ],
       "router_refs": [],
       "automation_refs": [],
@@ -3276,10 +3278,11 @@
       ],
       "maintainer_role": "Margo maintainers",
       "limitations": [
-        "Evidence is C# tests against fakes (DocumentTests, OwnDocumentTests), run by dotnet test; built, not verified in a tenant",
+        "Evidence is C# tests against fakes (DocumentTests, OwnDocumentTests) and of the instructions (ReadDocumentInstructionsTests), run by dotnet test; built, not verified in a tenant",
         "Unverified: that Work IQ's preview Office tools accept Margo's own account, where they save the file, and that her account can share it",
         "Created once: an unclear answer is reported as unknown and not tried again; created but not shared is reported as partial, with the link",
-        "The document's content is written by the model and is not evaluated"
+        "The document's content is written by the model and is not evaluated",
+        "Reading a document the manager links uses Work IQ ask with the link in fileUrls; only the instructions are tested, not a read in a tenant. Files attached to a Teams message are not read"
       ]
     },
     {

@@ -17,6 +17,9 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
   and files) and uses them without a card. Anything on the manager's account still runs only from an approved
   card. Not in a room, and not in a run someone else started: those runs now read only with her own access,
   never the manager's mail or calendar.
+- **Documents you link.** In a chat turn Margo Cloud reads a OneDrive or SharePoint document the manager links with
+  Work IQ's `ask` and the link in `fileUrls`, leaves `conversationId` out (it only continues an earlier `ask`), and asks
+  for a link or pasted text instead of an attachment or a PDF she cannot open. Instructions only; not verified in a tenant.
 - **Approval runs once, on what the card showed.** The record that an approved action was sent is saved to shared
   storage before the call leaves; the email, meeting, chat or file it acts on is read again at the tap; and the card
   lists everything in the call, including link destinations and who a reply to everyone reaches.
