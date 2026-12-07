@@ -20,7 +20,7 @@ public sealed class VoiceBrokerTests
             return Task.FromResult<JsonNode?>(new JsonObject { ["status"] = "ok" });
         },
         (work, token) => work(token),
-        result => PyJson.Dumps(result));
+        (name, result) => name + ": " + PyJson.Dumps(result));
 
     private static (VoiceBroker Broker, FakeVoiceLive VoiceLive, List<string> Tokens) Broker(List<string> dispatched)
     {
@@ -75,11 +75,14 @@ public sealed class VoiceBrokerTests
         connection.Push(Fixtures.Obj("""{"type": "session.updated"}"""));
         Assert.Equal("ready", PyNode.AsString((await page.ReceiveJsonAsync())["type"]));
         connection.Push(Fixtures.Obj("""{"type": "response.function_call_arguments.done", "name": "recall", "call_id": "c1", "arguments": "{}"}"""));
-        while (PyNode.AsString((await connection.NextSentAsync())["type"]) != "conversation.item.create")
+        JsonNode sent;
+        while (PyNode.AsString((sent = await connection.NextSentAsync())["type"]) != "conversation.item.create")
         {
         }
 
         Assert.Equal(["recall"], dispatched);
+        // The host's clip is told which function the result came from, so it can mark its own tools' results.
+        Assert.Equal("""recall: {"status": "ok"}""", PyNode.AsString(sent["item"]!["output"]));
         connection.Push(null);
         var messages = await page.DrainAsync();
         Assert.Contains("""{"type": "closed", "reason": "call ended"}""", messages);

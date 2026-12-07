@@ -38,5 +38,15 @@ public sealed class AccountBindingTests
     {
         var binding = new InstanceBinding("agent-identity-1", "margo-user-1", "principal-1");
         Assert.Equal(binding.PrincipalId, binding.ApproverId);
+        Assert.Equal(binding.PrincipalId, binding.ApprovalActor);
+    }
+
+    [Fact]
+    public void An_approval_is_tied_to_the_connected_Microsoft_account()
+    {
+        Assert.Equal("account-1", new AccountBinding("alex:account-1", "account-1", "alex-user-1").ApprovalActor);
+        Assert.Equal("account-1/principal-1", new AccountBinding("alex:account-1", "account-1", "alex-user-1", "principal-1").ApprovalActor);
+        Assert.NotEqual(new AccountBinding("alex:account-1", "account-1", "alex-user-1", "principal-1").ApprovalActor,
+                        new AccountBinding("alex:account-1", "account-1", "alex-user-1", "principal-2").ApprovalActor);
     }
 }

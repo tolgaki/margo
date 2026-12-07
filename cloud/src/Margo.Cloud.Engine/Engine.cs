@@ -118,7 +118,8 @@ public sealed record EngineOptions
     /// <summary>When a turn's last request used more input tokens than this, the older half of the conversation is dropped.</summary>
     public long HistoryMaxInputTokens { get; init; } = 100_000;
 
-    /// <summary>Mark observed tool results as untrusted data (<see cref="EngineTools.ModelOutput"/>).</summary>
+    /// <summary>Mark observed results of the engine's own tools as untrusted data (<see cref="EngineTools.ModelOutput"/>).
+    /// A registered tool source's results are marked either way.</summary>
     public bool MarkObservedData { get; init; } = true;
 
     /// <summary>
@@ -347,9 +348,10 @@ public sealed class Engine
                 {
                     ["type"] = "function_call_output",
                     ["call_id"] = PyNode.Copy(Get(calls[index], "call_id")),
-                    ["output"] = Options.MarkObservedData
-                        ? EngineTools.ModelOutput(results[index], Options.MaxToolOutputChars,
-                                                  observed: registered.Contains(function) || EngineTools.ReturnsObservedData(function))
+                    // A registered source's results are always marked, whatever MarkObservedData says: it governs Margo's
+                    // own tools only.
+                    ["output"] = Options.MarkObservedData || registered.Contains(function)
+                        ? registered.ModelOutput(function, results[index], Options.MaxToolOutputChars)
                         : EngineTools.Clip(results[index], Options.MaxToolOutputChars),
                 });
             }

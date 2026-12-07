@@ -212,7 +212,7 @@ public sealed class ReplyGate
             return new ReplyDecision(false, Reason: "needs the manager's approval of this exact reply: " + exc.Message);
         }
 
-        if (!string.Equals(claim.Account, Binding.Account, StringComparison.Ordinal) || !PyNode.Is(claim.ApprovedBy, Binding.ApproverId))
+        if (!string.Equals(claim.Account, Binding.Account, StringComparison.Ordinal) || !PyNode.Is(claim.ApprovedBy, Binding.ApprovalActor))
         {
             return new ReplyDecision(false, Reason: "the approval was not given by this instance's manager");
         }

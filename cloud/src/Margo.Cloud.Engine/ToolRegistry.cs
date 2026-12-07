@@ -140,4 +140,13 @@ public sealed class RegisteredTools
         source = null!;
         return false;
     }
+
+    /// <summary>
+    /// What the model is shown for one result of <paramref name="function"/>: a registered tool's result is always marked
+    /// as observed data (a <c>trust</c> label of its own is replaced); an engine tool's as
+    /// <see cref="EngineTools.ModelOutput(string?, JsonNode?, int)"/> decides. Bounded by <paramref name="maxChars"/>.
+    /// For hosts that run tool calls outside <see cref="Engine.RunAsync"/>, such as a voice session.
+    /// </summary>
+    public string ModelOutput(string? function, JsonNode? result, int maxChars = EngineTools.DefaultMaxOutputChars) =>
+        EngineTools.ModelOutput(result, maxChars, observed: Contains(function) || EngineTools.ReturnsObservedData(function));
 }

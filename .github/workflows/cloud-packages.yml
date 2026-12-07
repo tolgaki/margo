@@ -53,6 +53,7 @@ jobs:
             dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -p:Version="$VERSION" -nologo -v q
           done
           ls "$RUNNER_TEMP/packages"
+          python3 ../tools/check_cloud_packages.py "$RUNNER_TEMP/packages"
 
       - name: Publish to GitHub Packages
         env:

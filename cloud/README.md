@@ -111,22 +111,25 @@ and voice without Agent 365, Entra sign-in, Teams hosting or one container per m
 state lease on an Azure blob). Everything Margo-specific stays out of them: `Margo.Cloud.Hosting`
 and `Margo.Cloud.Auth` are packaged separately, only for registering an agent with an Agent 365 tenant, and `Instance`,
 `Engine.AzureOpenAI`, `Router`, `Provisioner` and `Host` are never packaged. `tests/Margo.Cloud.Packaging.Tests` fails
-if a core package reaches any of them, or the Agent 365 or sign-in SDKs.
+if a core package reaches any of them, or the Agent 365 or sign-in SDKs, and CI checks the packed `.nuspec` dependency
+graph the same way (`tools/check_cloud_packages.py`).
 
 What a host supplies:
 
 | Seam | Interface | Margo Cloud's own |
 | --- | --- | --- |
 | The model | `IModelClient` (Responses API request and response shapes) | `AzureOpenAIModelClient` |
-| Who the agent works for and who approves | `IAgentBinding` (`AccountBinding` for an account ID that approves, plus an optional connected Microsoft account for Work IQ) | `InstanceBinding` |
+| Who the agent works for and who approves | `IAgentBinding` (`AccountBinding` for an account ID that approves, plus an optional connected Microsoft account for Work IQ; an approval is tied to that Microsoft account, so connecting another one voids it) | `InstanceBinding` |
 | Tools beyond Work IQ | `IToolSource` in a `ToolRegistry`, passed to `Engine.RunAsync`; each source guards its own calls. Work IQ is optional (`guard: null`) | none |
 | Instructions and progress | `EngineOptions.StableInstructions` (the host's persona and addendum), `EngineOptions.ToolStarting`, `EngineOptions.OfferBuiltIn` | Margo's persona and hosted addendum |
-| Who may talk by voice | `VoiceBroker`'s `open` callback with the hello token | Entra token and the instance's manager (`VoiceService`) |
+| Who may talk by voice | `VoiceBroker`'s `open` callback with the hello token; the `VoiceCall.Clip` it returns marks registered tools' results (`RegisteredTools.ModelOutput`) | Entra token and the instance's manager (`VoiceService`) |
 
 Publishing: push a tag `cloud-packages-v1.2.3` and
 [`cloud-packages.yml`](../.github/workflows/cloud-packages.yml) builds, tests, packs version 1.2.3 and pushes it to
 this repository's GitHub Packages feed. CI packs on every change so a break shows before a tag. Limits today:
-approval cards execute Work IQ calls only, and a registry source has no shared approval path yet.
+approval cards execute Work IQ calls only, a registry source has no shared approval path yet, and the Teams approval-card
+flow (`TurnApprovals`, `CardDecisions`) stays internal: a host builds its own card surface on the public
+`ApprovalCard`, `CardDecision`, ledger and guard.
 
 ## The hosted action convention
 

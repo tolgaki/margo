@@ -22,9 +22,17 @@ public interface IAgentBinding
     /// <summary>The agent's own sender ID; messages from it are never answered.</summary>
     string AgentUserId { get; }
 
-    /// <summary>Whose decision approves an action: an execution claim must carry it as <c>approved_by</c>, and an
-    /// approval card records it as the actor.</summary>
+    /// <summary>Whose decision approves an action: the person whose tap on an approval card counts (see
+    /// <see cref="ApprovalActor"/> for what the card records).</summary>
     string ApproverId { get; }
+
+    /// <summary>
+    /// The actor an approval records and an execution claim must carry as <c>approved_by</c>: the approver, tied to the
+    /// Work IQ principal the approval was given for. When the host connects a different Microsoft account, this
+    /// changes, so an approval given for the old account can no longer release a write to the new one; the person
+    /// approves again.
+    /// </summary>
+    string ApprovalActor { get; }
 
     /// <summary>The principal's Microsoft 365 directory object ID, which a principal Work IQ token must name; empty
     /// when the host has no Work IQ principal (the Work IQ guard refuses such a binding).</summary>
@@ -81,6 +89,11 @@ public sealed record AccountBinding : IAgentBinding
     public string PrincipalId { get; }
 
     public string? PrincipalChatId { get; }
+
+    /// <summary>The account ID alone while no Microsoft account is connected; otherwise the account ID and the connected
+    /// principal (<c>account/principal</c>), so a reconnect to another Microsoft account voids the approvals given before
+    /// it.</summary>
+    public string ApprovalActor => PrincipalId.Length == 0 ? ApproverId : ApproverId + "/" + PrincipalId;
 
     /// <summary>Authority comes from the verified account ID, never a name or header.</summary>
     public bool IsPrincipal(string? senderId) => senderId is not null && string.Equals(senderId, ApproverId, StringComparison.Ordinal);

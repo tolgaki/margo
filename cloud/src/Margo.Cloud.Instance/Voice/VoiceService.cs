@@ -281,7 +281,7 @@ public sealed class VoiceService : IDisposable
             Margo.Cloud.Engine.Engine.DispatchAsync(name, rawArguments, RunModes.Attended, guard, office, library, state, cancellationToken: token);
 
         var tools = EngineTools.FunctionTools(RunModes.Attended, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false));
-        return new VoiceCall(instructions, tools, Dispatch, RunLocked, result => EngineTools.Clip(result, VoiceMaxOutputChars));
+        return new VoiceCall(instructions, tools, Dispatch, RunLocked, (_, result) => EngineTools.Clip(result, VoiceMaxOutputChars));
     }
 
     /// <summary>Margo's own Work IQ token (her agentic user token).</summary>

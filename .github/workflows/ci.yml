@@ -347,6 +347,8 @@ jobs:
             dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -nologo -v q
           done
           test "$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)" -eq 11
+          # What a consumer restores: the packed .nuspec dependency graph, not just the built assemblies.
+          python3 ../tools/check_cloud_packages.py "$RUNNER_TEMP/packages"
 
   docs:
     name: Documentation links

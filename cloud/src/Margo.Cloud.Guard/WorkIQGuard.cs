@@ -668,7 +668,7 @@ public sealed class WorkIQGuard
             throw new RefusedException("execution claim belongs to another instance");
         }
 
-        if (!PyNode.Is(claim.ApprovedBy, Binding.ApproverId))
+        if (!PyNode.Is(claim.ApprovedBy, Binding.ApprovalActor))
         {
             throw new RefusedException("the approval was not given by this instance's manager");
         }

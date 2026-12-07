@@ -16,14 +16,15 @@ namespace Margo.Cloud.Voice;
 /// <param name="Dispatch">Runs one tool call (name, raw arguments); normally the engine's dispatcher with the host's
 /// guard, so voice passes the same guard, state tool and budgets as a chat turn.</param>
 /// <param name="RunLocked">Runs a call that must hold the caller's state lease (<see cref="VoiceSession.LockedTools"/>).</param>
-/// <param name="Clip">Turns one tool result into the text the voice model is given, bounded (Margo uses the engine's
-/// clip at <see cref="VoiceBroker.DefaultMaxOutputChars"/>).</param>
+/// <param name="Clip">Turns one tool result (the function's name, its result) into the text the voice model is given,
+/// bounded. Margo uses the engine's clip at <see cref="VoiceBroker.DefaultMaxOutputChars"/>; a host with registered tool
+/// sources marks their results as observed data (<c>RegisteredTools.ModelOutput</c> in Margo.Cloud.Engine).</param>
 public sealed record VoiceCall(
     string Instructions,
     JsonArray Tools,
     Func<JsonNode?, JsonNode?, CancellationToken, Task<JsonNode?>> Dispatch,
     Func<Func<CancellationToken, Task<JsonNode?>>, CancellationToken, Task<JsonNode?>> RunLocked,
-    Func<JsonNode?, string> Clip);
+    Func<string?, JsonNode?, string> Clip);
 
 /// <summary>Settings of <see cref="VoiceBroker"/>; null members take Margo's defaults.</summary>
 public sealed record VoiceBrokerOptions

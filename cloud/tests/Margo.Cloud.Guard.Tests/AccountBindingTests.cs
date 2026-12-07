@@ -23,8 +23,10 @@ public sealed class AccountBindingTests
     private readonly FakeTransport _transport = new("""{"statusCode": 202}""");
 
     [Theory]
-    [InlineData("account-1", GuardStatuses.Ok)]
+    [InlineData("account-1/principal-1", GuardStatuses.Ok)]
+    [InlineData("account-1", GuardStatuses.Refused)]
     [InlineData("principal-1", GuardStatuses.Refused)]
+    [InlineData("account-1/principal-2", GuardStatuses.Refused)]
     public async Task Only_the_account_s_own_approval_releases_a_write(string approvedBy, string expected)
     {
         using var desk = ApprovalDesk.Open(Account);
@@ -47,6 +49,24 @@ public sealed class AccountBindingTests
         {
             Assert.Empty(_transport.Calls);
         }
+    }
+
+    [Fact]
+    public async Task Connecting_another_Microsoft_account_voids_the_approvals_given_before()
+    {
+        using var desk = ApprovalDesk.Open(Account);
+        var (actionId, attemptId) = desk.Started(SendMail, actor: Account.ApprovalActor);
+        var reconnected = new AccountBinding("alex:account-1", "account-1", "alex-user-1", "principal-2");
+        var guard = new WorkIQGuard(reconnected, _tokens, _transport, new LedgerClaimJournal(desk.Ledger), principalAccess: PrincipalAccessModes.Delegation);
+        var arguments = PyNode.CopyObject((JsonObject)SendMail["arguments"]!);
+        arguments["on_data_of"] = "principal";
+        arguments["action_id"] = actionId;
+        arguments["attempt_id"] = attemptId;
+
+        var result = await guard.CallAsync("do_action", arguments, RunModes.Attended, TestContext.Current.CancellationToken);
+
+        Assert.Equal(GuardStatuses.Refused, result.Status);
+        Assert.Empty(_transport.Calls);
     }
 
     [Fact]
