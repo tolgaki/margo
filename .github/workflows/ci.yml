@@ -460,8 +460,10 @@ jobs:
           n=$(find "$DEST/automations" -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')
           [ "$n" -ge 6 ] || { echo "::error::expected >=6 automations installed, found $n"; exit 1; }
           # And it must work from where it landed, not just from the checkout.
+          # grep without -q reads the whole prompt: -q exits at the first match, and under pipefail the wrapper's
+          # printf then fails with a broken pipe whenever grep wins the race.
           ( cd "$RUNNER_TEMP" && "$DEST/tools/margo-scheduled.sh" brief --show-prompt ) \
-            | grep -qi 'unattended' \
+            | grep -i 'unattended' >/dev/null \
             || { echo "::error::installed wrapper cannot resolve its automations"; exit 1; }
           echo "  ok: automations and wrapper installed and self-sufficient"
 
