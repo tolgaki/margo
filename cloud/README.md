@@ -120,7 +120,7 @@ What a host supplies:
 | The model | `IModelClient` (Responses API request and response shapes) | `AzureOpenAIModelClient` |
 | Who the agent works for and who approves | `IAgentBinding` (`AccountBinding` for an account ID that approves, plus an optional connected Microsoft account for Work IQ) | `InstanceBinding` |
 | Tools beyond Work IQ | `IToolSource` in a `ToolRegistry`, passed to `Engine.RunAsync`; each source guards its own calls. Work IQ is optional (`guard: null`) | none |
-| Instructions and progress | `EngineOptions.StableInstructions` (the host's persona and addendum), `EngineOptions.ToolStarting` | Margo's persona and hosted addendum |
+| Instructions and progress | `EngineOptions.StableInstructions` (the host's persona and addendum), `EngineOptions.ToolStarting`, `EngineOptions.OfferBuiltIn` | Margo's persona and hosted addendum |
 | Who may talk by voice | `VoiceBroker`'s `open` callback with the hello token | Entra token and the instance's manager (`VoiceService`) |
 
 Publishing: push a tag `cloud-packages-v1.2.3` and

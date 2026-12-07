@@ -135,6 +135,15 @@ public sealed record EngineOptions
     /// never ends a turn. No Python equivalent.
     /// </summary>
     public Action<string>? ToolStarting { get; init; }
+
+    /// <summary>
+    /// Which of the engine's own tools (skills, <c>margo-state</c>, the office queue, approvals, documents, the manager
+    /// channel, Work IQ) a turn offers: called with each name; false leaves it out. Null (the default) offers them all.
+    /// It only narrows what is offered: a call to a tool left out still runs only if the host passed what it needs (a
+    /// host without state passes no <c>state</c>, so <c>margo-state</c> is refused). Registered tools are not filtered.
+    /// No Python equivalent.
+    /// </summary>
+    public Func<string, bool>? OfferBuiltIn { get; init; }
 }
 
 /// <summary>
@@ -253,6 +262,17 @@ public sealed class Engine
         {
             tools.Add(EngineTools.TellManagerToolDefinition());
             tools.Add(EngineTools.ShareWithManagerToolDefinition());
+        }
+
+        if (Options.OfferBuiltIn is { } offer)
+        {
+            foreach (var tool in tools.ToArray())
+            {
+                if (PyNode.AsString(tool?["name"]) is not { } name || !offer(name))
+                {
+                    tools.Remove(tool);
+                }
+            }
         }
 
         // The host's own sources come last, so a turn without any sends the same tools, byte for byte, as before.

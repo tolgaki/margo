@@ -472,4 +472,5 @@ No behavior change for Margo Cloud: a turn without a registry sends the same too
 - Two hooks for another host, both off by default: `EngineOptions.StableInstructions` (the host's own stable
   instructions from the turn's skill library, replacing Margo's persona and hosted addendum; the time line still
   follows) and `EngineOptions.ToolStarting` (called with the function name before each call; its exceptions are
-  ignored). Tests: `HostHookTests`.
+  ignored), and `EngineOptions.OfferBuiltIn` (leaves out built-in tools a host cannot serve, such as
+  `margo-state` and `office_requests`; offering only). Tests: `HostHookTests`.

@@ -161,4 +161,17 @@ public sealed class HostHookTests
         Assert.Equal(["load_skill"], started);
         Assert.Equal("Done.", result.Text);
     }
+
+    [Fact]
+    public async Task A_host_can_leave_out_built_in_tools_it_cannot_serve()
+    {
+        var model = new FakeModel(FakeModel.Final("Hi."));
+        var engine = new Engine(model, "fictional-model", Fixtures.Root,
+                                options: new EngineOptions { OfferBuiltIn = name => name is not ("margo-state" or "office_requests") });
+        await engine.RunAsync("Hello", RunModes.Attended, guard: null, cancellationToken: Cancel);
+        var names = ((JsonArray)model.Requests[0]["tools"]!).Select(tool => PyNode.AsString(tool!["name"])).ToList();
+        Assert.DoesNotContain("margo-state", names);
+        Assert.DoesNotContain("office_requests", names);
+        Assert.Contains("load_skill", names);
+    }
 }
