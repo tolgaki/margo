@@ -1,0 +1,62 @@
+name: Margo Cloud packages
+
+# Publishes Margo Cloud's host-neutral core (Core, WorkIQ, Guard, Engine, Orchestrator, Voice, State.Core,
+# State.Work) to this repository's GitHub Packages NuGet feed, for hosts other than Margo Cloud (Alex).
+# Only a tag publishes: cloud-packages-v1.2.3 publishes version 1.2.3. Margo's own hosting projects are never
+# packaged (cloud/tests/Margo.Cloud.Packaging.Tests holds that line).
+
+on:
+  push:
+    tags: ['cloud-packages-v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Pack and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '10.0.x' }
+
+      - name: Resolve version
+        id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#cloud-packages-v}"
+          if ! printf '%s' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::tag must look like cloud-packages-v1.2.3 (got: $TAG)"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      # The same gate as CI: nothing is published from a tree whose build or tests fail.
+      - name: Build (warnings are errors)
+        working-directory: cloud
+        run: dotnet build Margo.Cloud.slnx -warnaserror
+      - name: Test
+        working-directory: cloud
+        run: dotnet test --solution Margo.Cloud.slnx --no-build
+
+      - name: Pack
+        working-directory: cloud
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Voice; do
+            dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -p:Version="$VERSION" -nologo -v q
+          done
+          ls "$RUNNER_TEMP/packages"
+
+      - name: Publish to GitHub Packages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          dotnet nuget push "$RUNNER_TEMP/packages/*.nupkg" --source "https://nuget.pkg.github.com/$OWNER/index.json" \
+            --api-key "$TOKEN" --skip-duplicate

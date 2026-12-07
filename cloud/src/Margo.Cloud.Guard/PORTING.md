@@ -373,3 +373,12 @@ ones, make two writes without a claim, as Margo: `/me/sendMail` with exactly one
 and an `invite` to the manager alone (the same rule as the documents grant, factored into `IsManagerInvite`). Posts to
 the manager's 1:1 chat use the existing principal-chat rule, with the chat ID the channel resolves. The owner decided
 this standing permission (Nov 25, 2026). Tests: `ManagerChannelTests`.
+
+## Packaging for other hosts (Dec 7, 2026)
+
+`WorkIQGuard` and `InstanceLedger.OpenLedger` take an `IAgentBinding` (Margo Cloud still passes its
+`InstanceBinding`). The two roles `PrincipalId` used to play are now separate: an execution claim must carry the
+binding's `ApproverId` as `approved_by`, and a principal token must name the binding's `PrincipalId` (`TokenSubject`),
+which also fills `/users/{id}`. For an `InstanceBinding` they are the same value, so nothing changed for Margo Cloud. A
+binding without a Work IQ principal (an `AccountBinding` with no connected Microsoft account) is refused at
+construction (`GuardConfigException`). Tests: `AccountBindingTests`.

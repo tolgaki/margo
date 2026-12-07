@@ -94,7 +94,7 @@ If the change touches `cloud/` or a desktop state helper, also (the .NET 10 SDK,
 ```sh
 (cd cloud && dotnet build Margo.Cloud.slnx && dotnet test --solution Margo.Cloud.slnx)
 python3 tools/state_parity.py --check
-node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs
+node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs
 ```
 
 Model-dependent evaluations are separate. A procedure/fixture contract is not a model result,

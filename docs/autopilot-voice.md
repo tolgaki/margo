@@ -11,7 +11,7 @@ Microsoft's documentation, and voice has not been tested against a live Voice Li
 | --- | --- | --- |
 | Session config, event bridge, tool calls, claim checks | [`Margo.Cloud.Voice`](../cloud/src/Margo.Cloud.Voice/) (`VoiceSession`) | Offline (`Margo.Cloud.Voice.Tests`) |
 | Endpoint: page, sign-in config, WebSocket, token verification, manager check, Voice Live | `Margo.Cloud.Voice` (`VoiceEndpoints`, `VoiceService`) | A full session with real token verification and a fake Voice Live |
-| Browser page: sign-in (PKCE, no library), microphone, playback, barge-in, captions | [`wwwroot/`](../cloud/src/Margo.Cloud.Voice/wwwroot/README.md) | 35 `node --test` tests and a stubbed-browser run; no real browser or microphone |
+| Browser page: sign-in (PKCE, no library), microphone, playback, barge-in, captions | [`wwwroot/`](../cloud/src/Margo.Cloud.Instance/Voice/wwwroot/README.md) | 35 `node --test` tests and a stubbed-browser run; no real browser or microphone |
 | Router voice proxy (HTTP and WebSocket) | `Margo.Cloud.Router` | Against a fake instance |
 
 **Transport change: WebSocket to Margo, not WebRTC.** Azure Container Apps accepts only HTTP and

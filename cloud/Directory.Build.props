@@ -14,4 +14,23 @@
     <!-- Test-only and design-time noise that is not a defect here. -->
     <NoWarn>$(NoWarn);CA1707;CA1515;CA1848;CA1031;CA2007;CA1716;CA1720;CA1724;CA1305;CA1307;CA1309;CA1310;CA1311;CA1304;CA1862;CA1865;CA1866;CA1847</NoWarn>
   </PropertyGroup>
+
+  <!-- Packages. Only the host-neutral core is packaged (each sets IsPackable): Core, WorkIQ, Guard, Engine, Orchestrator,
+       Voice, State.Core and State.Work, published to GitHub Packages by .github/workflows/cloud-packages.yml for hosts
+       other than Margo Cloud (Alex). Margo's own hosting projects (Hosting, Instance, Engine.AzureOpenAI, Auth, Router,
+       Provisioner, Host, the state CLI and probes) are never packaged. The version is set at pack time
+       (-p:Version=...); the default marks a local build. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Version>0.0.0-local</Version>
+    <Authors>Margo contributors</Authors>
+    <Copyright>Copyright (c) 2026 Margo contributors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/tolgaki/margo</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/tolgaki/margo/tree/main/cloud</PackageProjectUrl>
+    <PackageTags>margo;agent;work-iq</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
 </Project>

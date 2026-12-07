@@ -1,4 +1,4 @@
-// node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs
+// node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

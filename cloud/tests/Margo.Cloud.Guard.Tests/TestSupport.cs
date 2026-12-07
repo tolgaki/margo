@@ -176,7 +176,7 @@ internal sealed class ApprovalDesk : IDisposable
 
     public string Root => _state.Root;
 
-    public static ApprovalDesk Open(InstanceBinding? binding = null)
+    public static ApprovalDesk Open(IAgentBinding? binding = null)
     {
         var state = TempState.Create();
         try

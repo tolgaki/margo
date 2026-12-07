@@ -73,7 +73,7 @@ public sealed record ApprovalCard(string ActionId, long Revision, string ActionH
 /// <c>request_approval</c> for one manager turn: checks a proposed action and queues its card. The card goes out with
 /// the turn's reply; nothing runs until the manager approves it on the card.
 /// </summary>
-internal sealed class TurnApprovals(InstanceBinding binding, string stateRoot, WorkIQGuard guard) : IApprovalRequests
+internal sealed class TurnApprovals(IAgentBinding binding, string stateRoot, WorkIQGuard guard) : IApprovalRequests
 {
     /// <summary>At most this many cards in one reply.</summary>
     public const int MaxCards = 5;
@@ -172,7 +172,7 @@ internal static class CardDecisions
         GuardStatuses.Refused, GuardStatuses.Unavailable, GuardStatuses.Blocked, GuardStatuses.BudgetExhausted,
     };
 
-    public static async Task<(string Reply, ApprovalCard? Card)> DecideAsync(CardDecision decision, InstanceBinding binding, string stateRoot,
+    public static async Task<(string Reply, ApprovalCard? Card)> DecideAsync(CardDecision decision, IAgentBinding binding, string stateRoot,
                                                                             Func<IClaimJournal, WorkIQGuard> newGuard, string evidenceRef,
                                                                             CancellationToken cancellationToken, Func<WorkIQGuard>? newReader = null)
     {
@@ -243,7 +243,7 @@ internal static class CardDecisions
             ledger.Approve(PyNode.Of(card.ActionId), PyNode.Of(card.Revision), PyNode.Of(card.ActionHash), new JsonObject
             {
                 ["kind"] = "human_confirmation",
-                ["actor"] = binding.PrincipalId,
+                ["actor"] = binding.ApproverId,
                 ["statement"] = "Approved this exact action on its approval card in Teams.",
                 ["evidence_ref"] = evidenceRef,
                 ["subject_id"] = card.ActionId,

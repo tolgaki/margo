@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.Engine</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's model turn loop: persona and skills, the model client interface, guarded Work IQ tools and a registry for a host's own guarded tools.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -9,7 +11,6 @@
     <ProjectReference Include="../Margo.Cloud.Guard/Margo.Cloud.Guard.csproj" />
     <ProjectReference Include="../Margo.Cloud.WorkIQ/Margo.Cloud.WorkIQ.csproj" />
     <ProjectReference Include="../Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
-    <PackageReference Include="Azure.Identity" />
   </ItemGroup>
 
 </Project>

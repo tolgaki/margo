@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.State.Work</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's work ledger: commitments, proposals, approvals and execution claims.</Description>
   </PropertyGroup>
 
   <ItemGroup>

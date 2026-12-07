@@ -4,6 +4,8 @@
     <RootNamespace>Margo.Cloud.State.Core</RootNamespace>
     <!-- LibraryImport (PosixNative) generates marshalling code that needs unsafe blocks. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's private-state runtime: the Python-compatible primitives the state commands are built on.</Description>
   </PropertyGroup>
 
   <ItemGroup>

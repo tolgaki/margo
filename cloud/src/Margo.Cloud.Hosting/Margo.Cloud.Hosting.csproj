@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Margo Cloud's own hosting model: one Agent 365 instance container per manager, the router's route table, the
+       provisioner's messages and plans, and the Teams activity facts. Moved out of Margo.Cloud.Core so the packaged
+       core carries none of it. The namespace stays Margo.Cloud.Core, so no caller changed. Not packaged. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Margo.Cloud.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
+  </ItemGroup>
+
+</Project>

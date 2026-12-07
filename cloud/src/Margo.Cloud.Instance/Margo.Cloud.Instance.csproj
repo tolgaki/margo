@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- One Margo instance: the parts that assume Margo Cloud's hosting model (an Agent 365 agent user, one container per
+       manager, Teams turns, an Entra-signed voice page). Moved here from Margo.Cloud.Orchestrator and Margo.Cloud.Voice
+       so those two can be packaged without any of it. The namespaces are unchanged, so no caller changed. Not packaged. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Instance</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Margo.Cloud.Orchestrator.Tests" />
+    <InternalsVisibleTo Include="Margo.Cloud.Voice.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Hosting/Margo.Cloud.Hosting.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Guard/Margo.Cloud.Guard.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Engine.AzureOpenAI/Margo.Cloud.Engine.AzureOpenAI.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Voice/Margo.Cloud.Voice.csproj" />
+    <ProjectReference Include="../Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
+    <ProjectReference Include="../Margo.Cloud.State.Work/Margo.Cloud.State.Work.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The voice page in Voice/wwwroot/, embedded and served unchanged. Only the files VoiceEndpoints.Files serves; the
+         page's node tests and README stay out. -->
+    <EmbeddedResource Include="Voice/wwwroot/index.html" LogicalName="voice/index.html" />
+    <EmbeddedResource Include="Voice/wwwroot/voice.css" LogicalName="voice/voice.css" />
+    <EmbeddedResource Include="Voice/wwwroot/voice.js" LogicalName="voice/voice.js" />
+    <EmbeddedResource Include="Voice/wwwroot/voice-core.mjs" LogicalName="voice/voice-core.mjs" />
+    <EmbeddedResource Include="Voice/wwwroot/pcm-worklets.js" LogicalName="voice/pcm-worklets.js" />
+  </ItemGroup>
+
+</Project>

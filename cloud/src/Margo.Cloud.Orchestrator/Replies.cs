@@ -112,7 +112,7 @@ public sealed class ReplyGate
     /// <param name="mode">One of <see cref="ReplyModes"/>.</param>
     /// <param name="journal">The approval journal, for <c>approve</c> mode.</param>
     /// <exception cref="ArgumentException"><paramref name="mode"/> is unknown (Python: <c>ValueError("unknown reply mode")</c>).</exception>
-    public ReplyGate(InstanceBinding binding, string mode, IClaimJournal? journal = null)
+    public ReplyGate(IAgentBinding binding, string mode, IClaimJournal? journal = null)
     {
         ArgumentNullException.ThrowIfNull(binding);
         if (mode is null || !ReplyModes.All.Contains(mode, StringComparer.Ordinal))
@@ -126,7 +126,7 @@ public sealed class ReplyGate
     }
 
     /// <summary>The instance binding.</summary>
-    public InstanceBinding Binding { get; }
+    public IAgentBinding Binding { get; }
 
     /// <summary>The reply mode.</summary>
     public string Mode { get; }
@@ -212,7 +212,7 @@ public sealed class ReplyGate
             return new ReplyDecision(false, Reason: "needs the manager's approval of this exact reply: " + exc.Message);
         }
 
-        if (!string.Equals(claim.Account, Binding.Account, StringComparison.Ordinal) || !PyNode.Is(claim.ApprovedBy, Binding.PrincipalId))
+        if (!string.Equals(claim.Account, Binding.Account, StringComparison.Ordinal) || !PyNode.Is(claim.ApprovedBy, Binding.ApproverId))
         {
             return new ReplyDecision(false, Reason: "the approval was not given by this instance's manager");
         }

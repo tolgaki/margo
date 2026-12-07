@@ -11,10 +11,13 @@
 
   <ItemGroup>
     <ProjectReference Include="../Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Instance/Margo.Cloud.Instance.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Hosting/Margo.Cloud.Hosting.csproj" />
     <ProjectReference Include="../Margo.Cloud.Auth/Margo.Cloud.Auth.csproj" />
     <ProjectReference Include="../Margo.Cloud.WorkIQ/Margo.Cloud.WorkIQ.csproj" />
     <ProjectReference Include="../Margo.Cloud.Guard/Margo.Cloud.Guard.csproj" />
     <ProjectReference Include="../Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <ProjectReference Include="../Margo.Cloud.Engine.AzureOpenAI/Margo.Cloud.Engine.AzureOpenAI.csproj" />
     <ProjectReference Include="../Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
     <ProjectReference Include="../Margo.Cloud.Voice/Margo.Cloud.Voice.csproj" />
     <!-- margo-state.dll (and its runtimeconfig) next to the host: the engine runs it as `dotnet margo-state.dll`.

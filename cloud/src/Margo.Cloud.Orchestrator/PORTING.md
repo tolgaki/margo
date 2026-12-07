@@ -470,3 +470,11 @@ Tests: `In_the_one_to_one_chat_margo_acts_as_herself_with_every_work_iq_tool`,
 `In_a_room_the_write_tools_are_not_offered_and_a_call_to_one_is_refused`,
 `A_run_someone_else_started_reads_only_with_her_own_access_and_cannot_write`,
 `A_turn_that_runs_out_of_time_stops_says_so_and_is_not_run_again`.
+
+## Packaging for other hosts (Dec 7, 2026)
+
+The Teams turn handler (`Orchestrator.cs`, `ManagerChannel.cs`, `Rooms.cs`) moved to
+[`Margo.Cloud.Instance`](../Margo.Cloud.Instance/Orchestrator/), namespace unchanged, so this project packages without
+Agent 365's instance model. `ReplyGate` and the approval cards take an `IAgentBinding`; an approval records the
+binding's `ApproverId` as the actor and a reply claim must carry it (for an `InstanceBinding`, the manager's object ID,
+as before).
