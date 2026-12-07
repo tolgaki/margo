@@ -7,12 +7,12 @@
 #   docker build --file cloud/Dockerfile --tag margo-cloud:dev .
 
 # The project files alone, with their folders, so the restore layer below is rebuilt only when a dependency changes.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS projects
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS projects
 WORKDIR /src/cloud
 COPY cloud/src/ src/
 RUN find src -type f ! -name '*.csproj' -delete
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src/cloud
 # Only what the four applications need: shared build settings, the sources and the instance template the provisioner
 # carries. No tests, contracts or state.
