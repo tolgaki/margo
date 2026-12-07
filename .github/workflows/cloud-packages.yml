@@ -1,9 +1,10 @@
 name: Margo Cloud packages
 
 # Publishes Margo Cloud's host-neutral core (Core, WorkIQ, Guard, Engine, Orchestrator, Voice, State.Core,
-# State.Work) to this repository's GitHub Packages NuGet feed, for hosts other than Margo Cloud (Alex).
-# Only a tag publishes: cloud-packages-v1.2.3 publishes version 1.2.3. Margo's own hosting projects are never
-# packaged (cloud/tests/Margo.Cloud.Packaging.Tests holds that line).
+# State.Work, and Orchestrator.Azure for the blob state lease) to this repository's GitHub Packages NuGet feed, for hosts other than Margo Cloud (Alex), plus
+# Margo.Cloud.Hosting and Margo.Cloud.Auth, packaged separately for Agent 365 tenant registration only.
+# Only a tag publishes: cloud-packages-v1.2.3 publishes version 1.2.3. No core package may reach Margo's hosting
+# projects (cloud/tests/Margo.Cloud.Packaging.Tests holds that line).
 
 on:
   push:
@@ -48,7 +49,7 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Voice; do
+          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Orchestrator.Azure Voice Hosting Auth; do
             dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -p:Version="$VERSION" -nologo -v q
           done
           ls "$RUNNER_TEMP/packages"

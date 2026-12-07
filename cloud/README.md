@@ -90,6 +90,7 @@ and quiet hours need), running as the non-root user the .NET images provide; `ag
 | `Margo.Cloud.Engine` | Its recorded answers and fixtures | Model turn loop, the model client interface, the `margo-state` tool, the tool registry for a host's own guarded tools |
 | `Margo.Cloud.Engine.AzureOpenAI` | Its recorded answers and fixtures | The Azure OpenAI Responses client with the instance's managed identity (namespace `Margo.Cloud.Engine`) |
 | `Margo.Cloud.Orchestrator` | Its recorded answers and fixtures | Approvals and cards, claim journal, reply policy, office queue, state sync, leases |
+| `Margo.Cloud.Orchestrator.Azure` | Its tests | The state lease on an Azure blob (moved from the host) |
 | `Margo.Cloud.Voice` | Its recorded answers and fixtures | The voice broker (`VoiceBroker`): a caller's WebSocket bridged to Voice Live |
 | `Margo.Cloud.Instance` | Its recorded answers and fixtures | One Agent 365 instance: the Teams turn handler (`Orchestrator`, manager channel, rooms) and the Entra voice service with its page in `Voice/wwwroot/` (namespaces `Margo.Cloud.Orchestrator` and `Margo.Cloud.Voice`) |
 | `Margo.Cloud.Host` | Its recorded answers and fixtures | ASP.NET Core + Microsoft 365 Agents SDK |
@@ -106,9 +107,11 @@ need them.
 The host-neutral core is published as NuGet packages, so another host (Alex) reuses Margo's engine, guard, approvals
 and voice without Agent 365, Entra sign-in, Teams hosting or one container per manager: `Margo.Cloud.Core`,
 `Margo.Cloud.WorkIQ`, `Margo.Cloud.Guard`, `Margo.Cloud.Engine`, `Margo.Cloud.Orchestrator`, `Margo.Cloud.Voice`,
-`Margo.Cloud.State.Core` and `Margo.Cloud.State.Work`. Everything Margo-specific stays in projects that are never
-packaged (`Hosting`, `Instance`, `Engine.AzureOpenAI`, `Auth`, `Router`, `Provisioner`, `Host`);
-`tests/Margo.Cloud.Packaging.Tests` fails if a package reaches one of them, or the Agent 365 or sign-in SDKs.
+`Margo.Cloud.State.Core` and `Margo.Cloud.State.Work`, plus `Margo.Cloud.Orchestrator.Azure` (`AzureBlobLeaseStore`, the
+state lease on an Azure blob). Everything Margo-specific stays out of them: `Margo.Cloud.Hosting`
+and `Margo.Cloud.Auth` are packaged separately, only for registering an agent with an Agent 365 tenant, and `Instance`,
+`Engine.AzureOpenAI`, `Router`, `Provisioner` and `Host` are never packaged. `tests/Margo.Cloud.Packaging.Tests` fails
+if a core package reaches any of them, or the Agent 365 or sign-in SDKs.
 
 What a host supplies:
 
@@ -117,13 +120,13 @@ What a host supplies:
 | The model | `IModelClient` (Responses API request and response shapes) | `AzureOpenAIModelClient` |
 | Who the agent works for and who approves | `IAgentBinding` (`AccountBinding` for an account ID that approves, plus an optional connected Microsoft account for Work IQ) | `InstanceBinding` |
 | Tools beyond Work IQ | `IToolSource` in a `ToolRegistry`, passed to `Engine.RunAsync`; each source guards its own calls. Work IQ is optional (`guard: null`) | none |
+| Instructions and progress | `EngineOptions.StableInstructions` (the host's persona and addendum), `EngineOptions.ToolStarting` | Margo's persona and hosted addendum |
 | Who may talk by voice | `VoiceBroker`'s `open` callback with the hello token | Entra token and the instance's manager (`VoiceService`) |
 
 Publishing: push a tag `cloud-packages-v1.2.3` and
 [`cloud-packages.yml`](../.github/workflows/cloud-packages.yml) builds, tests, packs version 1.2.3 and pushes it to
-this repository's GitHub Packages feed. CI packs on every change so a break shows before a tag. Limits today: the
-engine's hosted instructions still describe Margo and Work IQ (a host's persona comes from its own `agents/` and
-`skills/` root); approval cards execute Work IQ calls only; a registry source has no shared approval path yet.
+this repository's GitHub Packages feed. CI packs on every change so a break shows before a tag. Limits today:
+approval cards execute Work IQ calls only, and a registry source has no shared approval path yet.
 
 ## The hosted action convention
 

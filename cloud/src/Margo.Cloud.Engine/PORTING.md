@@ -469,3 +469,7 @@ No behavior change for Margo Cloud: a turn without a registry sends the same too
   ones. A name must be a plain function name, must not start with `workiq-`, must not be one of the engine's own
   (`EngineTools.ReservedNames`) and must belong to one source (`ToolRegistryException` otherwise, before the model is
   called). Their results are always marked as observed data. Calls run one at a time. Each source is its own guard.
+- Two hooks for another host, both off by default: `EngineOptions.StableInstructions` (the host's own stable
+  instructions from the turn's skill library, replacing Margo's persona and hosted addendum; the time line still
+  follows) and `EngineOptions.ToolStarting` (called with the function name before each call; its exceptions are
+  ignored). Tests: `HostHookTests`.

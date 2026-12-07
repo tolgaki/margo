@@ -123,3 +123,42 @@ public sealed class ToolRegistryTests
         }
     }
 }
+
+/// <summary>The engine's hooks for a host that is not Margo Cloud: its own instructions, and tool progress. Not in Python.</summary>
+public sealed class HostHookTests
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task A_host_s_own_instructions_replace_Margo_s_and_the_time_still_follows()
+    {
+        var model = new FakeModel(FakeModel.Final("Hi."));
+        var engine = new Engine(model, "fictional-model", Fixtures.Root,
+                                options: new EngineOptions { StableInstructions = library => "Fictional host persona.\n\n" + library.Index() });
+        await engine.RunAsync("Hello", RunModes.Attended, guard: null, now: new DateTimeOffset(2026, 10, 17, 8, 0, 0, TimeSpan.Zero),
+                              cancellationToken: Cancel);
+        var instructions = PyNode.AsString(model.Requests[0]["instructions"])!;
+        Assert.StartsWith("Fictional host persona.\n\n" + new SkillLibrary(Fixtures.Root).Index(), instructions, StringComparison.Ordinal);
+        Assert.DoesNotContain(new SkillLibrary(Fixtures.Root).Persona(), instructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Progress_is_told_before_each_call_and_its_failure_never_ends_the_turn()
+    {
+        var started = new List<string>();
+        var model = new FakeModel(
+            FakeModel.Response("r1", FakeModel.Call("load_skill", """{"name": "decision-log"}""")),
+            FakeModel.Final("Done."));
+        var engine = new Engine(model, "fictional-model", Fixtures.Root, options: new EngineOptions
+        {
+            ToolStarting = name =>
+            {
+                started.Add(name);
+                throw new InvalidOperationException("the host's page went away");
+            },
+        });
+        var result = await engine.RunAsync("Decisions?", RunModes.Attended, guard: null, cancellationToken: Cancel);
+        Assert.Equal(["load_skill"], started);
+        Assert.Equal("Done.", result.Text);
+    }
+}

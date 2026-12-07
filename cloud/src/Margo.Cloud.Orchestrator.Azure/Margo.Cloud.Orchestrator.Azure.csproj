@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The state lease on an Azure blob (ILeaseStore), moved out of Margo.Cloud.Host so another host can hold its state
+       bundles the same way, without putting Azure Storage into Margo.Cloud.Orchestrator. The service's own Azure
+       credential, never a person's sign-in. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Orchestrator</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's state lease on an Azure blob (AzureBlobLeaseStore), for Margo.Cloud.Orchestrator's StateSync.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Margo.Cloud.Host.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Azure.Storage.Blobs" />
+  </ItemGroup>
+
+</Project>

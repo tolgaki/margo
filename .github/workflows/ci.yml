@@ -343,10 +343,10 @@ jobs:
       - name: The host-neutral core packs
         working-directory: cloud
         run: |
-          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Voice; do
+          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Orchestrator.Azure Voice Hosting Auth; do
             dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -nologo -v q
           done
-          test "$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)" -eq 8
+          test "$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)" -eq 11
 
   docs:
     name: Documentation links

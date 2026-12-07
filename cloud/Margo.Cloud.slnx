@@ -12,6 +12,7 @@
     <Project Path="src/Margo.Cloud.Hosting/Margo.Cloud.Hosting.csproj" />
     <Project Path="src/Margo.Cloud.Instance/Margo.Cloud.Instance.csproj" />
     <Project Path="src/Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <Project Path="src/Margo.Cloud.Orchestrator.Azure/Margo.Cloud.Orchestrator.Azure.csproj" />
     <Project Path="src/Margo.Cloud.Provisioner/Margo.Cloud.Provisioner.csproj" />
     <Project Path="src/Margo.Cloud.Router/Margo.Cloud.Router.csproj" />
     <Project Path="src/Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />

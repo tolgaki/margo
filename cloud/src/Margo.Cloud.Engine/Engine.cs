@@ -120,6 +120,21 @@ public sealed record EngineOptions
 
     /// <summary>Mark observed tool results as untrusted data (<see cref="EngineTools.ModelOutput"/>).</summary>
     public bool MarkObservedData { get; init; } = true;
+
+    /// <summary>
+    /// The stable instructions of a host that is not Margo Cloud, built from the turn's skill library (its persona,
+    /// skill index and files come from the engine's repository root). Null (the default) uses Margo's: her persona and
+    /// the hosted addendum (<see cref="EngineTools.StableInstructions"/>). Return the same text on every turn so the
+    /// provider's prompt cache covers it; the current time is added after it, as for Margo. No Python equivalent.
+    /// </summary>
+    public Func<SkillLibrary, string>? StableInstructions { get; init; }
+
+    /// <summary>
+    /// Called with the function name before each tool call runs (for a host's "working on it" status line). Reads may
+    /// run side by side, so it can be called from several threads at once. An exception it throws is ignored: progress
+    /// never ends a turn. No Python equivalent.
+    /// </summary>
+    public Action<string>? ToolStarting { get; init; }
 }
 
 /// <summary>
@@ -218,8 +233,9 @@ public sealed class Engine
         channel = mode is RunModes.Attended or RunModes.Unattended ? channel : null;
         // Work IQ's write tools are offered only where the guard would run them: as herself, in a turn her manager started.
         var ownWrites = mode == RunModes.Attended && guard is not null && guard.AllowsOwnWrites;
-        var instructions = EngineTools.StableInstructions(RepoRoot, TimeZone, library, guard?.PrincipalAccess, approvals is not null, documents is not null,
-                                                          channel is not null, ownWrites);
+        var instructions = Options.StableInstructions is { } own ? own(library)
+            : EngineTools.StableInstructions(RepoRoot, TimeZone, library, guard?.PrincipalAccess, approvals is not null, documents is not null,
+                                             channel is not null, ownWrites);
         // Work IQ describes its own tools (tools/list); the guard limits them to what it allows.
         var tools = guard is null ? EngineTools.FunctionTools(mode, null, ownWrites: false, workIQ: false)
             : EngineTools.FunctionTools(mode, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false), ownWrites);
@@ -368,9 +384,12 @@ public sealed class Engine
     {
         var results = new JsonNode?[calls.Count];
         bool Read(int at) => PyNode.AsString(Get(calls[at], "name"))?.StartsWith(EngineTools.Prefix, StringComparison.Ordinal) == true;
-        Task<JsonNode?> One(int at) =>
-            DispatchAsync(Get(calls[at], "name"), Get(calls[at], "arguments"), mode, guard, office, library, state, approvals, documents, channel,
-                          registered, cancellationToken);
+        Task<JsonNode?> One(int at)
+        {
+            Starting(PyNode.AsString(Get(calls[at], "name")));
+            return DispatchAsync(Get(calls[at], "name"), Get(calls[at], "arguments"), mode, guard, office, library, state, approvals, documents,
+                                 channel, registered, cancellationToken);
+        }
 
         var index = 0;
         while (index < calls.Count)
@@ -407,6 +426,24 @@ public sealed class Engine
         }
 
         return results;
+    }
+
+    /// <summary>Tells the host a tool call is starting; its failure is ignored.</summary>
+    private void Starting(string? function)
+    {
+        if (Options.ToolStarting is not { } starting || function is null)
+        {
+            return;
+        }
+
+        try
+        {
+            starting(function);
+        }
+        catch (Exception exc) when (exc is not OutOfMemoryException)
+        {
+            // Progress is a courtesy to the host's page; it never ends a turn.
+        }
     }
 
     /// <summary>Adds one response's <c>usage</c> to the turn's. Counts only; a response without usage adds a request.</summary>

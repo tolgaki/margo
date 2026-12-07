@@ -17,15 +17,18 @@ public sealed class PackageBoundaryTests
     public static readonly string[] Packages =
     [
         "Margo.Cloud.State.Core", "Margo.Cloud.State.Work", "Margo.Cloud.Core", "Margo.Cloud.WorkIQ", "Margo.Cloud.Guard",
-        "Margo.Cloud.Engine", "Margo.Cloud.Orchestrator", "Margo.Cloud.Voice",
+        "Margo.Cloud.Engine", "Margo.Cloud.Orchestrator", "Margo.Cloud.Orchestrator.Azure", "Margo.Cloud.Voice",
     ];
+
+    /// <summary>Packaged separately, for Agent 365 tenant registration only; no core package may reach them.</summary>
+    public static readonly string[] RegistrationPackages = ["Margo.Cloud.Hosting", "Margo.Cloud.Auth"];
 
     /// <summary>Assemblies no package may reach: Margo's own hosting, and the Agent 365 and Entra sign-in SDKs.</summary>
     private static readonly string[] Forbidden =
     [
         "Margo.Cloud.Hosting", "Margo.Cloud.Instance", "Margo.Cloud.Engine.AzureOpenAI", "Margo.Cloud.Auth", "Margo.Cloud.Router",
         "Margo.Cloud.Provisioner", "Margo.Cloud.Host", "Margo.Cloud.StateCli", "Margo.Cloud.State.Probes",
-        "Microsoft.Agents.", "Microsoft.Identity.", "Microsoft.IdentityModel.", "Azure.Storage.", "Azure.ResourceManager",
+        "Microsoft.Agents.", "Microsoft.Identity.", "Microsoft.IdentityModel.", "Azure.ResourceManager",
     ];
 
     public static TheoryData<string> PackageNames => [.. Packages];
@@ -68,10 +71,11 @@ public sealed class PackageBoundaryTests
     }
 
     [Fact]
-    public void Only_the_voice_broker_holds_an_Azure_credential_and_only_for_Voice_Live()
+    public void Only_the_voice_broker_and_the_blob_lease_hold_an_Azure_credential_for_their_own_service()
     {
         // The engine's Azure OpenAI client moved to Margo.Cloud.Engine.AzureOpenAI; a host supplies its own IModelClient.
-        Assert.Equal(["Margo.Cloud.Voice"], Packages.Where(package => Load(package).GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Azure.", StringComparison.Ordinal))));
+        // Voice Live and the state blob use the service's own credential, never a person's sign-in.
+        Assert.Equal(["Margo.Cloud.Orchestrator.Azure", "Margo.Cloud.Voice"], Packages.Where(package => Load(package).GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Azure.", StringComparison.Ordinal))));
     }
 
     [Fact]
@@ -84,7 +88,7 @@ public sealed class PackageBoundaryTests
             .Where(project => XDocument.Load(project).Descendants("IsPackable").Any(element => element.Value.Trim() == "true"))
             .Select(Path.GetFileNameWithoutExtension)
             .Order(StringComparer.Ordinal);
-        Assert.Equal(Packages.Order(StringComparer.Ordinal), packable);
+        Assert.Equal(Packages.Concat(RegistrationPackages).Order(StringComparer.Ordinal), packable);
     }
 
     private static string Root()
