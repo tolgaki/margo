@@ -42,7 +42,7 @@ RUN publish="-c Release -r linux-musl-x64 --self-contained false -p:PublishReady
 
 # The smallest ASP.NET Core runtime image that works: Alpine, plus tzdata for the IANA zones the persona's time,
 # the Dream window and quiet hours use (the chiseled images lack it). InvariantGlobalization is on, so no ICU.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 RUN apk add --no-cache tzdata && test -f /usr/share/zoneinfo/America/Los_Angeles
 WORKDIR /app
 COPY --from=build /out/ /app/
