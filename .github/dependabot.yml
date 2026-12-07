@@ -11,3 +11,23 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
+
+  # Margo Cloud's NuGet packages (central versions in cloud/Directory.Packages.props). Minor and patch
+  # bumps arrive as one weekly PR; a major arrives alone. Parity baselines never change for a bump: if one
+  # fails, the update changed behavior and needs review.
+  - package-ecosystem: nuget
+    directory: "/cloud"
+    schedule:
+      interval: weekly
+    groups:
+      nuget-minor:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: docker
+    directory: "/cloud"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
