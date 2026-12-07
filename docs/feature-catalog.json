@@ -3087,7 +3087,7 @@
         "anchor": "the-backchannel"
       },
       "sources": [
-        "cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/ManagerChannel.cs",
         "cloud/src/Margo.Cloud.Guard/WorkIQGuard.cs",
         "docs/safety.md",
         "cloud/tests/Margo.Cloud.Guard.Tests/ManagerChannelTests.cs",
@@ -3129,7 +3129,7 @@
       "sources": [
         "cloud/src/Margo.Cloud.Orchestrator/Replies.cs",
         "cloud/src/Margo.Cloud.Orchestrator/ReplyText.cs",
-        "cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Orchestrator.cs",
         "skills/chief-of-staff/preferences.md",
         "docs/safety.md",
         "cloud/tests/Margo.Cloud.Orchestrator.Tests/ReplyTests.cs",
@@ -3174,9 +3174,9 @@
         "anchor": "the-backchannel"
       },
       "sources": [
-        "cloud/src/Margo.Cloud.Orchestrator/Rooms.cs",
-        "cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs",
-        "cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Rooms.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Orchestrator.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/ManagerChannel.cs",
         "cloud/terms.md",
         "cloud/tests/Margo.Cloud.Orchestrator.Tests/RoomListeningTests.cs",
         "cloud/tests/Margo.Cloud.Orchestrator.Tests/RoomCoverageTests.cs",
@@ -3219,7 +3219,7 @@
         "anchor": "who-margo-answers"
       },
       "sources": [
-        "cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Orchestrator.cs",
         "cloud/src/Margo.Cloud.Orchestrator/Conversations.cs",
         "docs/safety.md",
         "cloud/tests/Margo.Cloud.Orchestrator.Tests/OrchestratorTests.cs",
@@ -3307,9 +3307,9 @@
       },
       "sources": [
         "cloud/src/Margo.Cloud.Voice/VoiceSession.cs",
-        "cloud/src/Margo.Cloud.Voice/VoiceEndpoints.cs",
-        "cloud/src/Margo.Cloud.Voice/VoiceService.cs",
-        "cloud/src/Margo.Cloud.Voice/wwwroot/README.md",
+        "cloud/src/Margo.Cloud.Instance/Voice/VoiceEndpoints.cs",
+        "cloud/src/Margo.Cloud.Instance/Voice/VoiceService.cs",
+        "cloud/src/Margo.Cloud.Instance/Voice/wwwroot/README.md",
         "docs/autopilot-deployment.md",
         "cloud/tests/Margo.Cloud.Voice.Tests/SessionFlowTests.cs",
         "cloud/tests/Margo.Cloud.Voice.Tests/EndpointTests.cs",

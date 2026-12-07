@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.Auth</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's Agent 365 platform token check (AgentTokenValidator, Entra issuers, signing keys). For Agent 365 tenant registration only; not part of the host-neutral core.</Description>
   </PropertyGroup>
 
   <ItemGroup>

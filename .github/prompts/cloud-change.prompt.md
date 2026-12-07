@@ -10,9 +10,9 @@ each project you touch first.
   behavior: say so, and change it only as a deliberate, documented deviation in that project's `PORTING.md`.
 - The guard (`cloud/src/Margo.Cloud.Guard/`) is the safety boundary: never widen what reaches anyone but the manager
   without the user's explicit decision.
-- Where things live: the manager channel and its limits `cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs`; the
-  observation and listening prompts `ObservationText` and `RoomsText` in `cloud/src/Margo.Cloud.Orchestrator/Orchestrator.cs`;
-  what listening reads `cloud/src/Margo.Cloud.Orchestrator/Rooms.cs`; the listening timer
+- Where things live: the manager channel and its limits `cloud/src/Margo.Cloud.Instance/Orchestrator/ManagerChannel.cs`; the
+  observation and listening prompts `ObservationText` and `RoomsText` in `cloud/src/Margo.Cloud.Instance/Orchestrator/Orchestrator.cs`;
+  what listening reads `cloud/src/Margo.Cloud.Instance/Orchestrator/Rooms.cs`; the listening timer
   `cloud/src/Margo.Cloud.Host/RoomListener.cs`; settings `cloud/src/Margo.Cloud.Host/HostSettings.cs` and `cloud/infra/main.bicep`.
 - Run `(cd cloud && dotnet build Margo.Cloud.slnx && dotnet test --solution Margo.Cloud.slnx)` and update the
   deployment guide (`docs/autopilot-deployment.md`) for anything an operator sees.

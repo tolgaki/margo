@@ -221,3 +221,14 @@ port; the C# code is now the implementation of record, and the desktop state hel
 - The infrastructure moved to `cloud/infra/`; `PlanTests` reads it there, and compares the compiled
   `instance.json` with `instance.bicep` beyond parameter names: resources and API versions, each role's scope
   and definition, environment names, probes, the container, ingress, scale and identities.
+
+## Packaging for other hosts (Dec 7, 2026)
+
+No behavior change for Margo Cloud. So the packaged core carries none of Margo's hosting model, `Instances.cs`,
+`RouteTable.cs`, `ProvisioningMessage.cs`, `Activity.cs` and `RouteException` moved to
+[`Margo.Cloud.Hosting`](../Margo.Cloud.Hosting/) with their namespace (`Margo.Cloud.Core`) unchanged, so no caller
+changed; their tests stay in `Margo.Cloud.Core.Tests`. Added, with no Python equivalent: `IAgentBinding` (what the
+guard, the approvals, the reply policy and the ledger need from a binding), implemented by `InstanceBinding`
+(`ApproverId` is `PrincipalId`, as before) and by `AccountBinding`, for a host with its own accounts: the account ID
+approves, and the Work IQ principal, if any, is the Microsoft account the person connected. Tests:
+`AccountBindingTests`.

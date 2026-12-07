@@ -4,7 +4,7 @@ Port of `voice/session.py` (Python hosted runtime, removed at the cutover) (sett
 `check_claims`) and `voice/server.py` (the voice endpoint: page, sign-in config, WebSocket session). The Python code is
 the specification; everything not listed under "Deliberate deviations" is meant to behave the same. The browser page
 lives in `wwwroot/` (moved there unchanged from the Python package's `voice/static/` at the cutover): the csproj
-embeds its five served files, and `node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs` covers it.
+embeds its five served files, and `node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs` covers it.
 
 ## What maps to what
 
@@ -261,3 +261,13 @@ port; the C# code is now the implementation of record, and the desktop state hel
   run from there. `The_page_lists_the_python_server_s_files_and_policy` and
   `Addendum_and_disclosure_are_python_s_text` compare with the Python values recorded at the cutover instead of
   reading `server.py` and `session.py`.
+
+## Packaging for other hosts (Dec 7, 2026)
+
+The session itself moved into `VoiceBroker`, which knows nothing about who signs in: the hello message, the Voice Live
+session and its bridge, the time limit and the closing messages, unchanged. The host decides who may talk in the
+broker's `open` callback with the hello token and hands back a `VoiceCall` (instructions, tools, dispatcher, state
+lock, clip). Margo's `VoiceService` (Entra token, the instance's manager, the on-behalf-of token), `VoiceEndpoints`,
+`VoiceClaims`, the JWT checks in `Jwt/` and the page in `wwwroot/` moved to
+[`Margo.Cloud.Instance/Voice/`](../Margo.Cloud.Instance/Voice/), namespaces unchanged; `VoiceService` now runs on the
+broker, and its constants are the broker's. Tests: `VoiceBrokerTests`, and the existing session tests unchanged.

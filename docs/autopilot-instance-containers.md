@@ -23,7 +23,7 @@ Margo Cloud uses the same persona and skills as desktop Margo, with no general s
 
 | Part | Where | Tested |
 | --- | --- | --- |
-| Names, route table, lifecycle mapping, plans | [`Margo.Cloud.Core`](../cloud/src/Margo.Cloud.Core/Instances.cs) | Offline (`Margo.Cloud.Core.Tests`) |
+| Names, route table, lifecycle mapping, plans | [`Margo.Cloud.Core`](../cloud/src/Margo.Cloud.Hosting/Instances.cs) | Offline (`Margo.Cloud.Core.Tests`) |
 | Router: platform-token check, forwarding, lifecycle to the queue, voice proxy | [`Margo.Cloud.Router`](../cloud/src/Margo.Cloud.Router/) | Decisions offline; the ASP.NET Core app against a fake instance (`Margo.Cloud.Router.Tests`) |
 | Provisioner job: deploy, suspend, retire, route table with ETags | [`Margo.Cloud.Provisioner`](../cloud/src/Margo.Cloud.Provisioner/) | Steps offline with a fake cloud; SDK calls checked against the libraries |
 | One instance: identity, scoped storage role, Container App | [`infra/instance.bicep`](../cloud/infra/instance.bicep) → `instance.json` | Compiled with the Bicep CLI; a test compares the two |

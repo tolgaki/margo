@@ -7,7 +7,6 @@ using Margo.Cloud.Orchestrator;
 using Margo.Cloud.State.Core;
 using Margo.Cloud.Voice.Jwt;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Margo.Cloud.Voice;
 
@@ -92,30 +91,29 @@ public sealed class VoiceService : IDisposable
     public const int VoiceStateBudget = 60;
 
     /// <summary><c>MAX_FRAME</c>: the largest message the page may send (aiohttp refuses one that reaches it).</summary>
-    public const int MaxFrame = 256 * 1024;
+    public const int MaxFrame = VoiceBroker.MaxFrame;
 
     /// <summary><c>HELLO_SECONDS</c>: how long the first message may take.</summary>
-    public static readonly TimeSpan HelloSeconds = TimeSpan.FromSeconds(15);
+    public static readonly TimeSpan HelloSeconds = VoiceBroker.HelloSeconds;
 
     /// <summary>The most of one tool result that is given to the voice model: spoken answers need less than a chat
     /// turn's, and realtime input costs more.</summary>
-    public const int VoiceMaxOutputChars = 8000;
+    public const int VoiceMaxOutputChars = VoiceBroker.DefaultMaxOutputChars;
 
     /// <summary>The page socket's <c>heartbeat</c>: a ping every 20 seconds, closed after 10 more without a pong.</summary>
-    public static readonly TimeSpan Heartbeat = TimeSpan.FromSeconds(20);
+    public static readonly TimeSpan Heartbeat = VoiceBroker.Heartbeat;
 
     /// <summary>Sent to the page when the sign-in cannot be used.</summary>
-    public const string SignInRefused = "Your sign-in can't be used to talk to this Margo.";
+    public const string SignInRefused = VoiceBroker.DefaultSignInRefused;
 
     /// <summary>Sent to the page when anything else fails.</summary>
-    public const string SessionFailed = "Something failed on my side, so the call ended. Nothing was sent.";
+    public const string SessionFailed = VoiceBroker.DefaultSessionFailed;
 
     private readonly Margo.Cloud.Orchestrator.Orchestrator _orchestrator;
     private readonly IVoiceTokens _tokens;
-    private readonly IVoiceLiveConnector _voiceLive;
+    private readonly VoiceBroker _broker;
     private readonly EntraTokenVerifier _verifier;
     private readonly HttpJwksSource? _ownedKeys;
-    private readonly ILogger _logger;
     private readonly TimeProvider _time;
     private readonly ConcurrentDictionary<string, bool> _initialised = new(StringComparer.Ordinal);
 
@@ -153,9 +151,13 @@ public sealed class VoiceService : IDisposable
         PageClientId = string.IsNullOrEmpty(options.PageClientId) ? clientId : options.PageClientId;
         Scope = options.Scope ?? throw new ArgumentException("the voice scope is required", nameof(options));
         Settings = options.Settings ?? VoiceSettings.FromEnv();
-        _voiceLive = options.VoiceLive ?? new VoiceLiveConnector();
-        _logger = options.Logger ?? NullLogger.Instance;
         _time = options.Time ?? TimeProvider.System;
+        _broker = new VoiceBroker(endpoint, Settings, OpenAsync, new VoiceBrokerOptions
+        {
+            VoiceLive = options.VoiceLive,
+            Logger = options.Logger,
+            Time = _time,
+        });
         IJwksSource keys;
         if (options.Keys is { } given)
         {
@@ -194,7 +196,11 @@ public sealed class VoiceService : IDisposable
     public string Scope { get; }
 
     /// <summary>Tests only: <see cref="HelloSeconds"/>.</summary>
-    internal TimeSpan HelloTimeout { get; set; } = HelloSeconds;
+    internal TimeSpan HelloTimeout
+    {
+        get => _broker.HelloTimeout;
+        set => _broker.HelloTimeout = value;
+    }
 
     /// <summary><c>config</c>: what the page needs to sign the person in.</summary>
     public JsonObject Config() => new()
@@ -210,65 +216,13 @@ public sealed class VoiceService : IDisposable
         _ownedKeys?.Dispose();
     }
 
-    /// <summary><c>socket</c> after the handshake: the session, the fatal message if it fails, and the close.</summary>
-    internal async Task RunAsync(MessageSocket ws, CancellationToken aborted)
+    /// <summary><c>socket</c> after the handshake: the session, the fatal message if it fails, and the close
+    /// (<see cref="VoiceBroker"/>, with this instance's sign-in check).</summary>
+    internal Task RunAsync(MessageSocket ws, CancellationToken aborted) => _broker.RunAsync(ws, aborted);
+
+    /// <summary>Margo's sign-in check for the broker: the Entra token, then the instance's manager, then the call.</summary>
+    private async Task<VoiceCall> OpenAsync(string userToken, CancellationToken cancellationToken)
     {
-        try
-        {
-            await SessionAsync(ws, aborted).ConfigureAwait(false);
-        }
-        catch (TokenRejectedException exc)
-        {
-            if (_logger.IsEnabled(LogLevel.Information))
-            {
-                _logger.LogInformation("voice sign-in refused: {Reason}", exc.Message);
-            }
-
-            await FatalAsync(ws, SignInRefused).ConfigureAwait(false);
-        }
-        catch (Exception exc) when (!(exc is OperationCanceledException && aborted.IsCancellationRequested))
-        {
-            _logger.LogError(exc, "voice session failed");
-            await FatalAsync(ws, SessionFailed).ConfigureAwait(false);
-        }
-        finally
-        {
-            await ws.CloseAsync().ConfigureAwait(false);
-        }
-    }
-
-    private static async Task FatalAsync(MessageSocket ws, string message)
-    {
-        if (ws.Closed)
-        {
-            return;
-        }
-
-        try
-        {
-            await SendJsonAsync(ws, new JsonObject { ["type"] = "error", ["fatal"] = true, ["message"] = message }, CancellationToken.None)
-                .ConfigureAwait(false);
-        }
-        catch (Exception exc) when (exc is InvalidOperationException or System.Net.WebSockets.WebSocketException or IOException)
-        {
-            // The page went away while the message was being sent; the socket is closed next.
-        }
-    }
-
-    /// <summary><c>ws.send_json(message)</c>: <c>json.dumps</c> text.</summary>
-    private static Task SendJsonAsync(MessageSocket ws, JsonObject message, CancellationToken cancellationToken) =>
-        ws.SendTextAsync(PyJson.Dumps(message), cancellationToken);
-
-    private async Task SessionAsync(MessageSocket ws, CancellationToken cancellationToken)
-    {
-        var hello = await ws.ReceiveAsync(cancellationToken).WaitAsync(HelloTimeout, _time, cancellationToken).ConfigureAwait(false);
-        var data = hello.Kind == SocketMessageKind.Text ? PyJson.Loads(hello.Text!) : new JsonObject();
-        var token = data is JsonObject values && PyNode.Is(PyNode.Get(values, "type"), "hello") ? PyNode.Get(values, "token") : null;
-        if (PyNode.AsString(token) is not { Length: > 0 } userToken)
-        {
-            throw new TokenRejectedException("no token");
-        }
-
         var caller = await _verifier.VerifyAsync(userToken, cancellationToken).ConfigureAwait(false);
         var margoToken = await MargoTokenAsync(cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrEmpty(margoToken))
@@ -327,8 +281,7 @@ public sealed class VoiceService : IDisposable
             Margo.Cloud.Engine.Engine.DispatchAsync(name, rawArguments, RunModes.Attended, guard, office, library, state, cancellationToken: token);
 
         var tools = EngineTools.FunctionTools(RunModes.Attended, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false));
-        await ConverseAsync(ws, instructions, tools, Dispatch, RunLocked, cancellationToken)
-            .ConfigureAwait(false);
+        return new VoiceCall(instructions, tools, Dispatch, RunLocked, (_, result) => EngineTools.Clip(result, VoiceMaxOutputChars));
     }
 
     /// <summary>Margo's own Work IQ token (her agentic user token).</summary>
@@ -361,85 +314,4 @@ public sealed class VoiceService : IDisposable
         var result = await guard.CallAsync("fetch", arguments, RunModes.Unattended, cancellationToken).ConfigureAwait(false);
         return ManagerDirectory.From(result);
     }
-
-    /// <summary><c>_converse</c>: the Voice Live session, both directions, until either side ends, the person stops, or
-    /// the time limit; then <c>closed</c> with the reason.</summary>
-    private async Task ConverseAsync(MessageSocket ws, string instructions, JsonArray tools,
-                                     Func<JsonNode?, JsonNode?, CancellationToken, Task<JsonNode?>> dispatch,
-                                     Func<Func<CancellationToken, Task<JsonNode?>>, CancellationToken, Task<JsonNode?>> runLocked,
-                                     CancellationToken cancellationToken)
-    {
-        var connection = await _voiceLive.ConnectAsync(Endpoint, Settings.Model, cancellationToken).ConfigureAwait(false);
-        await using (connection.ConfigureAwait(false))
-        {
-            var bridge = new VoiceBridge(dispatch, connection.SendAsync, (message, token) => SendJsonAsync(ws, message, token), Settings,
-                                         result => EngineTools.Clip(result, VoiceMaxOutputChars), runLocked, () => _time.GetTimestamp() / (double)_time.TimestampFrequency);
-            await bridge.StartAsync(instructions, tools, cancellationToken).ConfigureAwait(false);
-
-            using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-            async Task FromService()
-            {
-                while (await connection.ReceiveAsync(stop.Token).ConfigureAwait(false) is { } serviceEvent)
-                {
-                    await bridge.FromServiceAsync(serviceEvent, stop.Token).ConfigureAwait(false);
-                }
-            }
-
-            async Task FromClient()
-            {
-                while (true)
-                {
-                    var message = await ws.ReceiveAsync(stop.Token).ConfigureAwait(false);
-                    if (message.Kind != SocketMessageKind.Text)
-                    {
-                        return;
-                    }
-
-                    JsonNode? payload;
-                    try
-                    {
-                        payload = PyJson.Loads(message.Text!);
-                    }
-                    catch (PyValueError)
-                    {
-                        continue;
-                    }
-
-                    if (await bridge.FromClientAsync(payload, stop.Token).ConfigureAwait(false) == "stop")
-                    {
-                        return;
-                    }
-                }
-            }
-
-            var tasks = new[] { Task.Run(FromService, CancellationToken.None), Task.Run(FromClient, CancellationToken.None) };
-            var limit = Task.Delay(Limit(Settings.MaxSeconds), _time, stop.Token);
-            try
-            {
-                await Task.WhenAny(tasks[0], tasks[1], limit).ConfigureAwait(false);
-            }
-            finally
-            {
-                await stop.CancelAsync().ConfigureAwait(false);
-                foreach (var task in tasks.Append(limit))
-                {
-                    // Python cancels both and never reads their outcome: an error in either ends the call quietly.
-                    _ = task.ContinueWith(static finished => _ = finished.Exception, CancellationToken.None,
-                                          TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-                }
-            }
-
-            var reason = bridge.Expired() ? "time limit reached" : "call ended";
-            if (!ws.Closed)
-            {
-                await SendJsonAsync(ws, new JsonObject { ["type"] = "closed", ["reason"] = reason }, CancellationToken.None).ConfigureAwait(false);
-            }
-        }
-    }
-
-    /// <summary><c>asyncio.wait(timeout=max_seconds)</c>: zero or less returns at once; the longest .NET timer is about
-    /// 49 days.</summary>
-    private static TimeSpan Limit(long seconds) =>
-        seconds <= 0 ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Math.Min(seconds * 1000.0, uint.MaxValue - 1.0));
 }

@@ -87,7 +87,7 @@ The reasons for each Work IQ failure are in [errors and recovery](errors.md). Th
 | `office_requests` | [`Office.cs`](../../cloud/src/Margo.Cloud.Orchestrator/Office.cs) |
 | `request_approval` | [`Approvals.cs`](../../cloud/src/Margo.Cloud.Orchestrator/Approvals.cs), [`CardContext.cs`](../../cloud/src/Margo.Cloud.Orchestrator/CardContext.cs), [`ApprovalCards.cs`](../../cloud/src/Margo.Cloud.Host/ApprovalCards.cs) |
 | `create_document` | [`Documents.cs`](../../cloud/src/Margo.Cloud.Orchestrator/Documents.cs) |
-| `tell_manager`, `share_with_manager` | [`ManagerChannel.cs`](../../cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs) |
+| `tell_manager`, `share_with_manager` | [`ManagerChannel.cs`](../../cloud/src/Margo.Cloud.Instance/Orchestrator/ManagerChannel.cs) |
 | The guard and the MCP client | [`WorkIQGuard.cs`](../../cloud/src/Margo.Cloud.Guard/WorkIQGuard.cs), [`WorkIQMcpTransport.cs`](../../cloud/src/Margo.Cloud.WorkIQ/WorkIQMcpTransport.cs) |
 
 **Status:** built and tested offline. The [maturity table](../margo-cloud.md#maturity) says which of these have been seen

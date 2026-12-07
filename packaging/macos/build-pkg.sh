@@ -83,7 +83,7 @@ rsync -a --files-from="$LIST" "$REPO/" "$BUILD/payload/"
 if git -C "$REPO" status --porcelain --ignored=matching -- . \
      | grep -E '^!! ' | sed 's/^...//' \
      | while IFS= read -r f; do [ -e "$BUILD/payload/$f" ] && printf '%s\n' "$f"; done \
-     | grep -q .; then
+     | grep . >/dev/null; then
   die "payload contains gitignored files — refusing to build"
 fi
 

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The packaged core stays host-neutral: no Agent 365, Entra sign-in, Teams hosting or one-container-per-manager
+       code reaches a package, and exactly the packaged projects are packable. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Packaging.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.WorkIQ/Margo.Cloud.WorkIQ.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Guard/Margo.Cloud.Guard.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Orchestrator.Azure/Margo.Cloud.Orchestrator.Azure.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Voice/Margo.Cloud.Voice.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.State.Work/Margo.Cloud.State.Work.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

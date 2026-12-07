@@ -530,7 +530,7 @@ public sealed partial class VoiceLiveConnector : IVoiceLiveConnector
                     text = message.Text!;
                     break;
                 case SocketMessageKind.Binary:
-                    text = Jwt.Utf8Strict.Encoding.GetString(message.Data!); // UnicodeDecodeError: the iteration raises
+                    text = Utf8Strict.Encoding.GetString(message.Data!); // UnicodeDecodeError: the iteration raises
                     break;
                 default:
                     return null;

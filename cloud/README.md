@@ -32,7 +32,7 @@ cd cloud
 dotnet build Margo.Cloud.slnx                 # warnings are errors
 dotnet test --solution Margo.Cloud.slnx
 python3 ../tools/state_parity.py --check      # margo-state vs the desktop Python helpers (Debug build, with probes)
-node --test src/Margo.Cloud.Voice/wwwroot/*.test.mjs   # the voice page's helpers
+node --test src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs   # the voice page's helpers
 
 dotnet publish src/Margo.Cloud.Host/Margo.Cloud.Host.csproj -c Release -o out/host       # margo-state comes with it
 dotnet publish src/Margo.Cloud.Router/Margo.Cloud.Router.csproj -c Release -o out/router
@@ -82,13 +82,17 @@ and quiet hours need), running as the non-root user the .NET images provide; `ag
 | `Margo.Cloud.State.Helpers` | `capacity.py`, `teams_feedback.py`, `engage_parse.py` | Stateless |
 | `Margo.Cloud.State.Probes` | `cloud/contracts/state/probes/*_probe.py` | Contract probes for the parity judge only: in `margo-state` only when built with `MargoStateProbes=true` (Debug default, never Release) and run only with `MARGO_STATE_PROBES=1` |
 | `Margo.Cloud.StateCli` (`margo-state`) | the script entry points | `margo-state SCRIPT.py --account A --state-dir D ARGS...` |
-| `Margo.Cloud.Core` | Its recorded answers and fixtures | Names, route table, lifecycle, activity helpers, instance binding |
+| `Margo.Cloud.Core` | Its recorded answers and fixtures | Opaque identifiers, the agent binding (`IAgentBinding`: `InstanceBinding` for an instance, `AccountBinding` for a host with its own accounts) |
+| `Margo.Cloud.Hosting` | Its recorded answers and fixtures | Margo's hosting model: instance names, route table, lifecycle and provisioning messages, Teams activity helpers (namespace `Margo.Cloud.Core`) |
 | `Margo.Cloud.Auth` | The router's recorded answers and fixtures | The platform token check the router and the host both run |
 | `Margo.Cloud.WorkIQ` | The MCP C# SDK and Work IQ's own tool schemas | Work IQ loaded as an MCP server: one session per identity, tool list, writes never resent |
 | `Margo.Cloud.Guard` | Its recorded answers and fixtures | The only path from the model to Work IQ |
-| `Margo.Cloud.Engine` | Its recorded answers and fixtures | Model turn loop and the `margo-state` tool |
-| `Margo.Cloud.Orchestrator` | Its recorded answers and fixtures | |
-| `Margo.Cloud.Voice` | Its recorded answers and fixtures | The browser page is in `wwwroot/` |
+| `Margo.Cloud.Engine` | Its recorded answers and fixtures | Model turn loop, the model client interface, the `margo-state` tool, the tool registry for a host's own guarded tools |
+| `Margo.Cloud.Engine.AzureOpenAI` | Its recorded answers and fixtures | The Azure OpenAI Responses client with the instance's managed identity (namespace `Margo.Cloud.Engine`) |
+| `Margo.Cloud.Orchestrator` | Its recorded answers and fixtures | Approvals and cards, claim journal, reply policy, office queue, state sync, leases |
+| `Margo.Cloud.Orchestrator.Azure` | Its tests | The state lease on an Azure blob (moved from the host) |
+| `Margo.Cloud.Voice` | Its recorded answers and fixtures | The voice broker (`VoiceBroker`): a caller's WebSocket bridged to Voice Live |
+| `Margo.Cloud.Instance` | Its recorded answers and fixtures | One Agent 365 instance: the Teams turn handler (`Orchestrator`, manager channel, rooms) and the Entra voice service with its page in `Voice/wwwroot/` (namespaces `Margo.Cloud.Orchestrator` and `Margo.Cloud.Voice`) |
 | `Margo.Cloud.Host` | Its recorded answers and fixtures | ASP.NET Core + Microsoft 365 Agents SDK |
 | `Margo.Cloud.Router` | Its recorded answers and fixtures | Public messaging endpoint |
 | `Margo.Cloud.Provisioner` | Its recorded answers and fixtures | Container Apps job |
@@ -97,6 +101,35 @@ The state helpers named above live in `skills/chief-of-staff/scripts/` and are t
 projects. The other projects are specified by the recorded answers and frozen fixtures their tests keep. Each project's
 `PORTING.md` is a maintainer note: the mapping to its specification and every deliberate deviation. Operators don't
 need them.
+
+## Packages for other hosts
+
+The host-neutral core is published as NuGet packages, so another host (Alex) reuses Margo's engine, guard, approvals
+and voice without Agent 365, Entra sign-in, Teams hosting or one container per manager: `Margo.Cloud.Core`,
+`Margo.Cloud.WorkIQ`, `Margo.Cloud.Guard`, `Margo.Cloud.Engine`, `Margo.Cloud.Orchestrator`, `Margo.Cloud.Voice`,
+`Margo.Cloud.State.Core` and `Margo.Cloud.State.Work`, plus `Margo.Cloud.Orchestrator.Azure` (`AzureBlobLeaseStore`, the
+state lease on an Azure blob). Everything Margo-specific stays out of them: `Margo.Cloud.Hosting`
+and `Margo.Cloud.Auth` are packaged separately, only for registering an agent with an Agent 365 tenant, and `Instance`,
+`Engine.AzureOpenAI`, `Router`, `Provisioner` and `Host` are never packaged. `tests/Margo.Cloud.Packaging.Tests` fails
+if a core package reaches any of them, or the Agent 365 or sign-in SDKs, and CI checks the packed `.nuspec` dependency
+graph the same way (`tools/check_cloud_packages.py`).
+
+What a host supplies:
+
+| Seam | Interface | Margo Cloud's own |
+| --- | --- | --- |
+| The model | `IModelClient` (Responses API request and response shapes) | `AzureOpenAIModelClient` |
+| Who the agent works for and who approves | `IAgentBinding` (`AccountBinding` for an account ID that approves, plus an optional connected Microsoft account for Work IQ; an approval is tied to that Microsoft account, so connecting another one voids it) | `InstanceBinding` |
+| Tools beyond Work IQ | `IToolSource` in a `ToolRegistry`, passed to `Engine.RunAsync`; each source guards its own calls. Work IQ is optional (`guard: null`) | none |
+| Instructions and progress | `EngineOptions.StableInstructions` (the host's persona and addendum), `EngineOptions.ToolStarting`, `EngineOptions.OfferBuiltIn` | Margo's persona and hosted addendum |
+| Who may talk by voice | `VoiceBroker`'s `open` callback with the hello token; the `VoiceCall.Clip` it returns marks registered tools' results (`RegisteredTools.ModelOutput`) | Entra token and the instance's manager (`VoiceService`) |
+
+Publishing: push a tag `cloud-packages-v1.2.3` and
+[`cloud-packages.yml`](../.github/workflows/cloud-packages.yml) builds, tests, packs version 1.2.3 and pushes it to
+this repository's GitHub Packages feed. CI packs on every change so a break shows before a tag. Limits today:
+approval cards execute Work IQ calls only, a registry source has no shared approval path yet, and the Teams approval-card
+flow (`TurnApprovals`, `CardDecisions`) stays internal: a host builds its own card surface on the public
+`ApprovalCard`, `CardDecision`, ledger and guard.
 
 ## The hosted action convention
 

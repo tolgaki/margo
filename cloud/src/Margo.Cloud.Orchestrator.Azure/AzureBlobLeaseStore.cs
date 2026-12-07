@@ -4,9 +4,8 @@ using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
-using Margo.Cloud.Orchestrator;
 
-namespace Margo.Cloud.Host;
+namespace Margo.Cloud.Orchestrator;
 
 /// <summary>
 /// The Azure Blob implementation of the Orchestrator's leased state store (Python: <c>host/azure_store.py</c>

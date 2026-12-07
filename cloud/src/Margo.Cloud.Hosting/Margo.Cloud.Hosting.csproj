@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Margo Cloud's own hosting model: one Agent 365 instance container per manager, the router's route table, the
+       provisioner's messages and plans, and the Teams activity facts. Moved out of Margo.Cloud.Core so the packaged
+       core carries none of it. The namespace stays Margo.Cloud.Core, so no caller changed. Packaged separately from the core, for
+       Agent 365 tenant registration (Alex), never referenced by a core package. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Core</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's Agent 365 hosting model: instance keys, lifecycle and provisioning messages, the route table, Teams activity helpers. For Agent 365 tenant registration only; not part of the host-neutral core.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Margo.Cloud.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
+  </ItemGroup>
+
+</Project>

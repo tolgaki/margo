@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Margo Cloud's model client: the Responses API on an Azure AI Services account with the instance's managed
+       identity (Entra tokens). Moved out of Margo.Cloud.Engine so the packaged engine needs no Azure credential; a host
+       plugs in its own IModelClient. The namespace stays Margo.Cloud.Engine, so no caller changed. Not packaged. -->
+  <PropertyGroup>
+    <RootNamespace>Margo.Cloud.Engine</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Margo.Cloud.Engine.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <ProjectReference Include="../Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+</Project>

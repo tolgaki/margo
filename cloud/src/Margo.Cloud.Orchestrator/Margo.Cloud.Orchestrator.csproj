@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.Orchestrator</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's approvals, approval cards, claim journal, reply policy, office queue, state sync and leases.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +20,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Margo.Cloud.Orchestrator.Tests" />
+    <!-- Margo's Teams turn handler, which drives the approvals, conversations and replies from inside an instance. -->
+    <InternalsVisibleTo Include="Margo.Cloud.Instance" />
   </ItemGroup>
 
 </Project>

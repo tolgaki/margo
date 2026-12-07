@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Instance/Margo.Cloud.Instance.csproj" />
     <!-- The real margo-state CLI, copied next to the tests: manager turns run it as a separate process. -->
     <ProjectReference Include="../../src/Margo.Cloud.StateCli/Margo.Cloud.StateCli.csproj" />
     <PackageReference Include="xunit.v3" />

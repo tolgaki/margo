@@ -56,7 +56,7 @@ public sealed class WorkIQGuard
     private readonly List<GuardReceipt> _receipts = [];
     private readonly IReadOnlySet<string>? _fileHosts;
 
-    /// <param name="binding">The instance binding recorded at hire.</param>
+    /// <param name="binding">The binding recorded at hire (<see cref="InstanceBinding"/>) or by the host (<see cref="AccountBinding"/>).</param>
     /// <param name="tokens">The turn's tokens; the guard picks the subject.</param>
     /// <param name="transport">Must be wired to <see cref="WorkIQScopes.McpUrl"/>.</param>
     /// <param name="journal">The approval journal for claimed writes; without one, only the principal-chat post can write.</param>
@@ -67,12 +67,17 @@ public sealed class WorkIQGuard
     /// <param name="triggerMessageId">In a third-party run, the one message in Margo's mailbox that started it.
     /// Without it, a third-party run cannot open any message.</param>
     /// <exception cref="GuardConfigException">The transport is not wired to Work IQ, or the access mode is unknown.</exception>
-    public WorkIQGuard(InstanceBinding binding, ITokenProvider tokens, IWorkIQTransport? transport, IClaimJournal? journal = null,
+    public WorkIQGuard(IAgentBinding binding, ITokenProvider tokens, IWorkIQTransport? transport, IClaimJournal? journal = null,
                        Action<GuardReceipt>? recorder = null, CallBudget? budget = null,
                        string principalAccess = PrincipalAccessModes.Obo, string? triggerMessageId = null)
     {
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(tokens);
+        if (string.IsNullOrEmpty(binding.PrincipalId))
+        {
+            throw new GuardConfigException("the binding has no Work IQ principal");
+        }
+
         if (transport is null || !string.Equals(transport.Endpoint, WorkIQScopes.McpUrl, StringComparison.Ordinal))
         {
             throw new GuardConfigException("the guard only connects to " + WorkIQScopes.McpUrl);
@@ -93,8 +98,8 @@ public sealed class WorkIQGuard
         TriggerMessageId = triggerMessageId;
     }
 
-    /// <summary>The instance binding.</summary>
-    public InstanceBinding Binding { get; }
+    /// <summary>The binding: whose state, who approves, and whose Work IQ data the principal token must hold.</summary>
+    public IAgentBinding Binding { get; }
 
     /// <summary>The Work IQ transport.</summary>
     public IWorkIQTransport Transport { get; }
@@ -663,7 +668,7 @@ public sealed class WorkIQGuard
             throw new RefusedException("execution claim belongs to another instance");
         }
 
-        if (!PyNode.Is(claim.ApprovedBy, Binding.PrincipalId))
+        if (!PyNode.Is(claim.ApprovedBy, Binding.ApprovalActor))
         {
             throw new RefusedException("the approval was not given by this instance's manager");
         }
@@ -777,7 +782,7 @@ public sealed class WorkIQGuard
     /// <summary>
     /// The manager's standing permission for what only they receive, without a card: an email from Margo to
     /// <see cref="ManagerMail"/> alone, and a file shared with the manager alone. Posts to the manager's 1:1 chat
-    /// (<see cref="InstanceBinding.PrincipalChatId"/>) are allowed without it. Set only on the guard of the manager
+    /// (<see cref="IAgentBinding.PrincipalChatId"/>) are allowed without it. Set only on the guard of the manager
     /// channel (the orchestrator's <c>TurnManagerChannel</c>), never on the model's own guard.
     /// </summary>
     public bool AllowsManagerChannel { get; init; }

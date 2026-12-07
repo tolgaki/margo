@@ -9,7 +9,7 @@ public sealed class EndpointTests
 {
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
-    private static string Static(string file) => Path.Combine(Fixtures.Root, "cloud", "src", "Margo.Cloud.Voice", "wwwroot", file);
+    private static string Static(string file) => Path.Combine(Fixtures.Root, "cloud", "src", "Margo.Cloud.Instance", "Voice", "wwwroot", file);
 
     [Fact]
     public async Task The_page_files_are_served_unchanged_with_their_headers()

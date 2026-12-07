@@ -17,7 +17,7 @@ public static class InstanceLedger
     /// <returns>An open ledger the caller owns and must dispose (it creates or adopts the work schema, as in Python).</returns>
     /// <remarks>Synchronous SQLite work: callers on a request path should run it off the request thread, as Python's
     /// <c>asyncio.to_thread(lambda: binding.open_ledger(root).close())</c> does.</remarks>
-    public static Ledger OpenLedger(this InstanceBinding binding, string? stateRoot)
+    public static Ledger OpenLedger(this IAgentBinding binding, string? stateRoot)
     {
         ArgumentNullException.ThrowIfNull(binding);
         return new Ledger(binding.Account, stateRoot);

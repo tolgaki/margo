@@ -221,7 +221,7 @@ internal sealed class MessageSocket : IAsyncDisposable
                     string text;
                     try
                     {
-                        text = Jwt.Utf8Strict.Encoding.GetString(buffer, 0, count);
+                        text = Utf8Strict.Encoding.GetString(buffer, 0, count);
                     }
                     catch (DecoderFallbackException)
                     {

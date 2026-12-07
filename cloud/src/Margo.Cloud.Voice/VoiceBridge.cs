@@ -19,7 +19,7 @@ public sealed class VoiceBridge
     private readonly Func<JsonNode?, JsonNode?, CancellationToken, Task<JsonNode?>> _dispatch;
     private readonly Func<JsonObject, CancellationToken, Task> _up;
     private readonly Func<JsonObject, CancellationToken, Task> _down;
-    private readonly Func<JsonNode?, string> _clip;
+    private readonly Func<string?, JsonNode?, string> _clip;
     private readonly Func<Func<CancellationToken, Task<JsonNode?>>, CancellationToken, Task<JsonNode?>>? _runLocked;
     private readonly Func<double> _clock;
     private readonly double _started;
@@ -38,6 +38,17 @@ public sealed class VoiceBridge
                        VoiceSettings settings, Func<JsonNode?, string> clip,
                        Func<Func<CancellationToken, Task<JsonNode?>>, CancellationToken, Task<JsonNode?>>? runLocked = null,
                        Func<double>? clock = null)
+        : this(dispatch, upstream, downstream, settings, Named(clip), runLocked, clock)
+    {
+    }
+
+    /// <summary>As the other constructor, but <paramref name="clip"/> is also given the function's name, so a host can
+    /// mark the results of its own tools as observed data. No Python equivalent.</summary>
+    public VoiceBridge(Func<JsonNode?, JsonNode?, CancellationToken, Task<JsonNode?>> dispatch,
+                       Func<JsonObject, CancellationToken, Task> upstream, Func<JsonObject, CancellationToken, Task> downstream,
+                       VoiceSettings settings, Func<string?, JsonNode?, string> clip,
+                       Func<Func<CancellationToken, Task<JsonNode?>>, CancellationToken, Task<JsonNode?>>? runLocked = null,
+                       Func<double>? clock = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(upstream);
@@ -52,6 +63,12 @@ public sealed class VoiceBridge
         _runLocked = runLocked;
         _clock = clock ?? (() => TimeProvider.System.GetTimestamp() / (double)TimeProvider.System.TimestampFrequency);
         _started = _clock();
+    }
+
+    private static Func<string?, JsonNode?, string> Named(Func<JsonNode?, string> clip)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        return (_, result) => clip(result);
     }
 
     /// <summary>The voice settings.</summary>
@@ -200,7 +217,7 @@ public sealed class VoiceBridge
         await _up(new JsonObject
         {
             ["type"] = "conversation.item.create",
-            ["item"] = new JsonObject { ["type"] = "function_call_output", ["call_id"] = callId, ["output"] = _clip(result) },
+            ["item"] = new JsonObject { ["type"] = "function_call_output", ["call_id"] = callId, ["output"] = _clip(PyNode.AsString(name), result) },
         }, cancellationToken).ConfigureAwait(false);
         _outputsPending = true;
     }

@@ -565,12 +565,13 @@ public static class EngineTools
     /// </param>
     /// <param name="ownWrites">Also offer Work IQ's write tools, for Margo acting as herself
     /// (<see cref="WorkIQGuard.AllowsOwnWrites"/>); attended runs only.</param>
-    public static JsonArray FunctionTools(string? mode, IReadOnlyList<WorkIQTool>? serverTools = null, bool ownWrites = false)
+    /// <param name="workIQ">False for a host without Work IQ: no Work IQ tool is offered.</param>
+    public static JsonArray FunctionTools(string? mode, IReadOnlyList<WorkIQTool>? serverTools = null, bool ownWrites = false, bool workIQ = true)
     {
         ownWrites = ownWrites && mode == RunModes.Attended;
         var tools = new JsonArray();
         var offered = (serverTools ?? []).GroupBy(tool => tool.Name, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        foreach (var name in PyText.Sorted(GuardPolicy.ToolArgs.Keys.Where(tool => ownWrites || !GuardPolicy.WriteTools.Contains(tool))))
+        foreach (var name in workIQ ? PyText.Sorted(GuardPolicy.ToolArgs.Keys.Where(tool => ownWrites || !GuardPolicy.WriteTools.Contains(tool))) : [])
         {
             if (offered.Count == 0)
             {
@@ -651,7 +652,18 @@ public static class EngineTools
     /// observed data (<see cref="ReturnsObservedData"/>) marked with <see cref="TrustKey"/>, also when clipped.
     /// </summary>
     public static string ModelOutput(string? function, JsonNode? result, int maxChars = DefaultMaxOutputChars) =>
-        ReturnsObservedData(function) ? Clip(Mark(result), maxChars, marked: true) : Clip(result, maxChars, marked: false);
+        ModelOutput(result, maxChars, ReturnsObservedData(function));
+
+    /// <summary>What the model is shown for one function call whose kind the caller knows: marked with
+    /// <see cref="TrustKey"/> when <paramref name="observed"/> (a registered tool source's results always are).</summary>
+    public static string ModelOutput(JsonNode? result, int maxChars, bool observed) =>
+        observed ? Clip(Mark(result), maxChars, marked: true) : Clip(result, maxChars, marked: false);
+
+    /// <summary>The names of the engine's own tools, which a registered tool source can never take.</summary>
+    public static IReadOnlySet<string> ReservedNames { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "load_skill", "read_skill_file", StateTool, OfficeTool, ApprovalTool, DocumentTool, TellManagerTool, ShareWithManagerTool,
+    };
 
     private static string Clip(JsonNode? result, int maxChars, bool marked)
     {

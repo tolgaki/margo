@@ -454,3 +454,23 @@ The image copies `cloud/vendor/workiq/plugins/workiq/skills/` into `/app/skills/
 `workiq` skill (a pinned copy of `plugins/workiq/skills/workiq` from `microsoft/work-iq`, MIT; `source.json` records the
 commit) like Margo's own. Desktop Margo gets the same skill from the Work IQ plugin. Refresh with
 `cloud/scripts/update-workiq-skill.sh`.
+
+## Packaging for other hosts (Dec 7, 2026)
+
+No behavior change for Margo Cloud: a turn without a registry sends the same tools, byte for byte
+(`ToolRegistryTests.A_turn_without_sources_sends_the_same_tools_as_before`).
+
+- The Azure OpenAI client (`AzureOpenAIModelClient`, `ModelClientOptions`, `EmailDate`) moved to
+  [`Margo.Cloud.Engine.AzureOpenAI`](../Margo.Cloud.Engine.AzureOpenAI/), namespace unchanged, so the packaged engine
+  needs no Azure credential. `IModelClient` and the three model exceptions stay here.
+- `Engine.RunAsync` and `Engine.DispatchAsync` accept a null `WorkIQGuard`: no Work IQ tool is offered
+  (`EngineTools.FunctionTools(..., workIQ: false)`) and a Work IQ call is refused as not available.
+- `ToolRegistry` and `IToolSource`: a host's own guarded tools, resolved once per turn and offered after the built-in
+  ones. A name must be a plain function name, must not start with `workiq-`, must not be one of the engine's own
+  (`EngineTools.ReservedNames`) and must belong to one source (`ToolRegistryException` otherwise, before the model is
+  called). Their results are always marked as observed data. Calls run one at a time. Each source is its own guard.
+- Two hooks for another host, both off by default: `EngineOptions.StableInstructions` (the host's own stable
+  instructions from the turn's skill library, replacing Margo's persona and hosted addendum; the time line still
+  follows) and `EngineOptions.ToolStarting` (called with the function name before each call; its exceptions are
+  ignored), and `EngineOptions.OfferBuiltIn` (leaves out built-in tools a host cannot serve, such as
+  `margo-state` and `office_requests`; offering only). Tests: `HostHookTests`.

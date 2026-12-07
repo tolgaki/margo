@@ -6,9 +6,13 @@
     <Project Path="src/Margo.Cloud.Auth/Margo.Cloud.Auth.csproj" />
     <Project Path="src/Margo.Cloud.Core/Margo.Cloud.Core.csproj" />
     <Project Path="src/Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <Project Path="src/Margo.Cloud.Engine.AzureOpenAI/Margo.Cloud.Engine.AzureOpenAI.csproj" />
     <Project Path="src/Margo.Cloud.Guard/Margo.Cloud.Guard.csproj" />
     <Project Path="src/Margo.Cloud.Host/Margo.Cloud.Host.csproj" />
+    <Project Path="src/Margo.Cloud.Hosting/Margo.Cloud.Hosting.csproj" />
+    <Project Path="src/Margo.Cloud.Instance/Margo.Cloud.Instance.csproj" />
     <Project Path="src/Margo.Cloud.Orchestrator/Margo.Cloud.Orchestrator.csproj" />
+    <Project Path="src/Margo.Cloud.Orchestrator.Azure/Margo.Cloud.Orchestrator.Azure.csproj" />
     <Project Path="src/Margo.Cloud.Provisioner/Margo.Cloud.Provisioner.csproj" />
     <Project Path="src/Margo.Cloud.Router/Margo.Cloud.Router.csproj" />
     <Project Path="src/Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
@@ -31,6 +35,7 @@
     <Project Path="tests/Margo.Cloud.Guard.Tests/Margo.Cloud.Guard.Tests.csproj" />
     <Project Path="tests/Margo.Cloud.Host.Tests/Margo.Cloud.Host.Tests.csproj" />
     <Project Path="tests/Margo.Cloud.Orchestrator.Tests/Margo.Cloud.Orchestrator.Tests.csproj" />
+    <Project Path="tests/Margo.Cloud.Packaging.Tests/Margo.Cloud.Packaging.Tests.csproj" />
     <Project Path="tests/Margo.Cloud.Provisioner.Tests/Margo.Cloud.Provisioner.Tests.csproj" />
     <Project Path="tests/Margo.Cloud.Router.Tests/Margo.Cloud.Router.Tests.csproj" />
     <Project Path="tests/Margo.Cloud.State.Tests/Margo.Cloud.State.Tests.csproj" />

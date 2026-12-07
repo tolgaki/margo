@@ -54,7 +54,7 @@ jobs:
           rmdir "$HOME/.margo-canvas-ci"
 
       - name: Margo Cloud voice page (audio, sign-in and protocol helpers)
-        run: node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs
+        run: node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs
 
       - name: Shell syntax
         run: |
@@ -339,6 +339,16 @@ jobs:
           if find "$RUNNER_TEMP/publish" -iname '*Probes*' | grep .; then echo 'contract probes in a Release publish' >&2; exit 1; fi
           test -f "$RUNNER_TEMP/publish/Host/margo-state.dll"
           test -f "$RUNNER_TEMP/publish/Provisioner/instance.json"
+      # The packages Alex references (.github/workflows/cloud-packages.yml publishes them on a tag) must keep packing.
+      - name: The host-neutral core packs
+        working-directory: cloud
+        run: |
+          for p in State.Core State.Work Core WorkIQ Guard Engine Orchestrator Orchestrator.Azure Voice Hosting Auth; do
+            dotnet pack "src/Margo.Cloud.$p/Margo.Cloud.$p.csproj" -c Release -o "$RUNNER_TEMP/packages" -nologo -v q
+          done
+          test "$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)" -eq 11
+          # What a consumer restores: the packed .nuspec dependency graph, not just the built assemblies.
+          python3 ../tools/check_cloud_packages.py "$RUNNER_TEMP/packages"
 
   docs:
     name: Documentation links
@@ -452,8 +462,10 @@ jobs:
           n=$(find "$DEST/automations" -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')
           [ "$n" -ge 6 ] || { echo "::error::expected >=6 automations installed, found $n"; exit 1; }
           # And it must work from where it landed, not just from the checkout.
+          # grep without -q reads the whole prompt: -q exits at the first match, and under pipefail the wrapper's
+          # printf then fails with a broken pipe whenever grep wins the race.
           ( cd "$RUNNER_TEMP" && "$DEST/tools/margo-scheduled.sh" brief --show-prompt ) \
-            | grep -qi 'unattended' \
+            | grep -i 'unattended' >/dev/null \
             || { echo "::error::installed wrapper cannot resolve its automations"; exit 1; }
           echo "  ok: automations and wrapper installed and self-sufficient"
 

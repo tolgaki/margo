@@ -195,7 +195,7 @@ for.
 
 | | |
 | --- | --- |
-| **Files** | Limits per run (notes, emails, shares, note length): `cloud/src/Margo.Cloud.Orchestrator/ManagerChannel.cs`. What a listening pass reads (rooms, channels, look-back): `Rooms.cs` in the same project. What the model is told to look for: `ObservationText` (messages addressed to her) and `RoomsText` (a listening pass) in `Orchestrator.cs`. The listening timer: `cloud/src/Margo.Cloud.Host/RoomListener.cs`. The [backchannel](../autopilot-deployment.md#the-backchannel) section of the deployment guide |
+| **Files** | Limits per run (notes, emails, shares, note length): `cloud/src/Margo.Cloud.Instance/Orchestrator/ManagerChannel.cs`. What a listening pass reads (rooms, channels, look-back): `Rooms.cs` in the same project. What the model is told to look for: `ObservationText` (messages addressed to her) and `RoomsText` (a listening pass) in `Orchestrator.cs`. The listening timer: `cloud/src/Margo.Cloud.Host/RoomListener.cs`. The [backchannel](../autopilot-deployment.md#the-backchannel) section of the deployment guide |
 | **Checks** | The cloud build and tests; `./tools/check-clean.sh` |
 | **C# parity** | No (not a state command), but the change is C# |
 | **Copilot prompt** | `/cloud-change` |

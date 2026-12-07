@@ -43,7 +43,7 @@ must_flag() {
     printf '%s✗%s MISSED: %s\n' "$R$B" "$N" "$name"
     printf '      %s\n' "$content"
     FAILED=1
-  elif ! printf '%s' "$out" | grep -q "✗ $rule"; then
+  elif ! grep -q "✗ $rule" <<<"$out"; then
     printf '%s✗%s WRONG RULE: %s\n' "$R$B" "$N" "$name"
     printf '      expected the "%s" check to fail; got:\n' "$rule"
     printf '%s\n' "$out" | grep '✗' | sed 's/^/        /'
@@ -65,7 +65,7 @@ must_flag_dir() {
   if [ "$rc" -eq 0 ]; then
     printf '%s✗%s MISSED: %s\n' "$R$B" "$N" "$name"
     FAILED=1
-  elif ! printf '%s' "$out" | grep -q "✗ $rule"; then
+  elif ! grep -q "✗ $rule" <<<"$out"; then
     printf '%s✗%s WRONG RULE: %s\n' "$R$B" "$N" "$name"
     printf '%s\n' "$out" | grep '✗' | sed 's/^/        /'
     FAILED=1

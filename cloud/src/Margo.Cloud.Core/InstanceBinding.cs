@@ -56,7 +56,7 @@ public static class OpaqueIdentifier
 /// <para>The properties have no <c>init</c> accessors, so a <c>with</c> expression cannot produce an
 /// unvalidated copy.</para>
 /// </remarks>
-public sealed record InstanceBinding
+public sealed record InstanceBinding : IAgentBinding
 {
     /// <exception cref="BindingException">An identifier is missing or malformed, or the principal is the agent's own user.</exception>
     public InstanceBinding(string agentIdentityId, string agentUserId, string principalId, string? principalChatId = null)
@@ -86,6 +86,13 @@ public sealed record InstanceBinding
 
     /// <summary>Private-state account key; deliberately not an email address or display name.</summary>
     public string Account => "autopilot:" + AgentIdentityId + ":" + PrincipalId;
+
+    /// <summary>The manager approves: the same directory object ID as <see cref="PrincipalId"/>.</summary>
+    public string ApproverId => PrincipalId;
+
+    /// <summary>The manager's object ID, as before: <see cref="Account"/> already names the principal, so another
+    /// principal never sees this instance's approvals.</summary>
+    public string ApprovalActor => PrincipalId;
 
     /// <summary>Authority comes from the authenticated activity's object ID, never a name or header.</summary>
     public bool IsPrincipal(string? senderId) => senderId is not null && string.Equals(senderId, PrincipalId, StringComparison.Ordinal);

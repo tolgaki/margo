@@ -73,7 +73,9 @@ public sealed record ApprovalCard(string ActionId, long Revision, string ActionH
 /// <c>request_approval</c> for one manager turn: checks a proposed action and queues its card. The card goes out with
 /// the turn's reply; nothing runs until the manager approves it on the card.
 /// </summary>
-internal sealed class TurnApprovals(InstanceBinding binding, string stateRoot, WorkIQGuard guard) : IApprovalRequests
+/// <remarks>Public so that a host with its own card surface (Alex's app) can pass it to <c>Engine.RunAsync</c> and show
+/// <see cref="Cards"/> its own way; the decision then goes through <see cref="CardDecisions.DecideAsync"/>.</remarks>
+public sealed class TurnApprovals(IAgentBinding binding, string stateRoot, WorkIQGuard guard) : IApprovalRequests
 {
     /// <summary>At most this many cards in one reply.</summary>
     public const int MaxCards = 5;
@@ -138,10 +140,17 @@ internal sealed class TurnApprovals(InstanceBinding binding, string stateRoot, W
 }
 
 /// <summary>Runs the manager's decision on a card: records it and, for an approval, runs exactly the approved call once.</summary>
-internal static class CardDecisions
+/// <remarks>Public so that another host reuses this path (revision and hash binding, re-reading what the card showed,
+/// the claim, the guard, the outcome) instead of writing its own. The decision must come from an authenticated tap by
+/// <see cref="IAgentBinding.IsPrincipal"/>; the caller checks that before calling.</remarks>
+public static class CardDecisions
 {
     /// <summary>How long an approval made on a card stays usable: it is used at once.</summary>
     public static readonly TimeSpan ApprovalLifetime = TimeSpan.FromMinutes(10);
+
+    /// <summary>What the ledger records as the approver's statement for a tap on a Teams card; another host passes its
+    /// own to <see cref="DecideAsync"/>.</summary>
+    public const string TeamsStatement = "Approved this exact action on its approval card in Teams.";
 
     public const string Sent = "Done.";
 
@@ -172,9 +181,10 @@ internal static class CardDecisions
         GuardStatuses.Refused, GuardStatuses.Unavailable, GuardStatuses.Blocked, GuardStatuses.BudgetExhausted,
     };
 
-    public static async Task<(string Reply, ApprovalCard? Card)> DecideAsync(CardDecision decision, InstanceBinding binding, string stateRoot,
+    public static async Task<(string Reply, ApprovalCard? Card)> DecideAsync(CardDecision decision, IAgentBinding binding, string stateRoot,
                                                                             Func<IClaimJournal, WorkIQGuard> newGuard, string evidenceRef,
-                                                                            CancellationToken cancellationToken, Func<WorkIQGuard>? newReader = null)
+                                                                            CancellationToken cancellationToken, Func<WorkIQGuard>? newReader = null,
+                                                                            string statement = TeamsStatement)
     {
         using var ledger = binding.OpenLedger(stateRoot);
         JsonObject action;
@@ -243,8 +253,8 @@ internal static class CardDecisions
             ledger.Approve(PyNode.Of(card.ActionId), PyNode.Of(card.Revision), PyNode.Of(card.ActionHash), new JsonObject
             {
                 ["kind"] = "human_confirmation",
-                ["actor"] = binding.PrincipalId,
-                ["statement"] = "Approved this exact action on its approval card in Teams.",
+                ["actor"] = binding.ApprovalActor,
+                ["statement"] = statement,
                 ["evidence_ref"] = evidenceRef,
                 ["subject_id"] = card.ActionId,
                 ["revision"] = card.Revision,

@@ -128,7 +128,7 @@ If you touched Margo Cloud (`cloud/`) or a desktop state helper in `skills/chief
 ```bash
 cd cloud && dotnet build Margo.Cloud.slnx && dotnet test --solution Margo.Cloud.slnx && cd ..
 python3 tools/state_parity.py --check        # margo-state must match the desktop helpers byte for byte
-node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs
+node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs
 ```
 
 Margo Cloud is C#; desktop Margo stays Python and shares `agents/` and `skills/` with it. A change to a desktop

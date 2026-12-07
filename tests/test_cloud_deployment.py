@@ -290,7 +290,7 @@ class Deployment(unittest.TestCase):
         # The provisioner refuses to deploy unless every RequiredConfig key is in MARGO_PROVISIONER_CONFIG (main.bicep
         # provisionerConfig) or set by an override variable postprovision.sh gives the job.
         main = read("infra", "main.bicep")
-        instances = read("src", "Margo.Cloud.Core", "Instances.cs")
+        instances = read("src", "Margo.Cloud.Hosting", "Instances.cs")
         required = re.findall(r'"(\w+)"', re.search(r"RequiredConfig \{ get; \} =\s*\[(.*?)\];", instances, re.S).group(1))
         self.assertIn("environmentDomain", required)
         overrides = dict(re.findall(r'new\("(\w+)", "(\w+)"\)', read("src", "Margo.Cloud.Provisioner", "ProvisionerConfig.cs")))

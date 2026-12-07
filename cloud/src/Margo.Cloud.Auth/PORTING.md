@@ -24,5 +24,5 @@ deviations 13 and 15). The tests are in `Margo.Cloud.Router.Tests` (`TokenValida
   helpers with one known difference (`int()`; see the Router's open questions), which this move does not merge.
 - **Logging comes from the shared framework** (`Microsoft.AspNetCore.App`), not a package: both users are ASP.NET Core
   applications.
-- **`Margo.Cloud.Voice/Jwt/` is not folded in.** It verifies a different token (the voice page's sign-in) and its
+- **`Margo.Cloud.Instance/Voice/Jwt/` is not folded in.** It verifies a different token (the voice page's sign-in) and its
   copies of `CompactJws`, `SigningKeys` and `PythonBase64` have been adapted; see `Margo.Cloud.Voice/PORTING.md`.

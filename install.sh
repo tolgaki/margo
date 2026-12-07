@@ -135,7 +135,7 @@ remote_revision() {
     revision=$(curl -fsSL --max-time 15 -H 'Accept: application/vnd.github.sha' "$api") || return 1
   fi
   [ "${#revision}" -eq 40 ] || return 1
-  printf '%s' "$revision" | grep -Eq '^[0-9a-f]{40}$' || return 1
+  grep -Eq '^[0-9a-f]{40}$' <<<"$revision" || return 1
   printf '%s' "$revision"
 }
 
@@ -144,7 +144,7 @@ remote_version() {
   value=$(curl -fsSL --max-time 15 \
     "https://raw.githubusercontent.com/$REPO_SLUG/$1/VERSION") || return 1
   value=$(printf '%s' "$value" | tr -d ' \t\n\r')
-  printf '%s' "$value" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$' || return 1
+  grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$' <<<"$value" || return 1
   printf '%s' "$value"
 }
 
@@ -218,7 +218,7 @@ done
 
 is_user_data() {
   # $1 = path relative to skills/, e.g. chief-of-staff/preferences.md
-  printf '%s\n' "$USER_DATA" | grep -qxF "$1"
+  grep -qxF "$1" <<<"$USER_DATA"
 }
 
 # Locate the repo: the directory this script lives in, or a fresh download.

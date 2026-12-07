@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.WorkIQ</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's Work IQ client over the official MCP C# SDK: bounded, retried, with telemetry.</Description>
   </PropertyGroup>
 
   <ItemGroup>

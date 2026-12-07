@@ -93,7 +93,7 @@ public sealed class MessageSocketTests
     }
 
     /// <summary>Two WebSockets over in-memory pipes that hold back a writer once 64 KiB wait unread.</summary>
-    private static (WebSocket Server, WebSocket Client, Pipe[] Pipes) Pair()
+    internal static (WebSocket Server, WebSocket Client, Pipe[] Pipes) Pair()
     {
         var options = new PipeOptions(pauseWriterThreshold: 64 * 1024, resumeWriterThreshold: 32 * 1024);
         var toServer = new Pipe(options);

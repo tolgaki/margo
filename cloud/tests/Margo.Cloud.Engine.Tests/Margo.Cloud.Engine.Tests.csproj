@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Margo.Cloud.Engine/Margo.Cloud.Engine.csproj" />
+    <ProjectReference Include="../../src/Margo.Cloud.Engine.AzureOpenAI/Margo.Cloud.Engine.AzureOpenAI.csproj" />
     <!-- The real margo-state CLI, copied next to the tests: the state tool runs it as a separate process. -->
     <ProjectReference Include="../../src/Margo.Cloud.StateCli/Margo.Cloud.StateCli.csproj" />
     <PackageReference Include="xunit.v3" />

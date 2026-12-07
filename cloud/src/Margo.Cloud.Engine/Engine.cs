@@ -118,8 +118,33 @@ public sealed record EngineOptions
     /// <summary>When a turn's last request used more input tokens than this, the older half of the conversation is dropped.</summary>
     public long HistoryMaxInputTokens { get; init; } = 100_000;
 
-    /// <summary>Mark observed tool results as untrusted data (<see cref="EngineTools.ModelOutput"/>).</summary>
+    /// <summary>Mark observed results of the engine's own tools as untrusted data (<see cref="EngineTools.ModelOutput"/>).
+    /// A registered tool source's results are marked either way.</summary>
     public bool MarkObservedData { get; init; } = true;
+
+    /// <summary>
+    /// The stable instructions of a host that is not Margo Cloud, built from the turn's skill library (its persona,
+    /// skill index and files come from the engine's repository root). Null (the default) uses Margo's: her persona and
+    /// the hosted addendum (<see cref="EngineTools.StableInstructions"/>). Return the same text on every turn so the
+    /// provider's prompt cache covers it; the current time is added after it, as for Margo. No Python equivalent.
+    /// </summary>
+    public Func<SkillLibrary, string>? StableInstructions { get; init; }
+
+    /// <summary>
+    /// Called with the function name before each tool call runs (for a host's "working on it" status line). Reads may
+    /// run side by side, so it can be called from several threads at once. An exception it throws is ignored: progress
+    /// never ends a turn. No Python equivalent.
+    /// </summary>
+    public Action<string>? ToolStarting { get; init; }
+
+    /// <summary>
+    /// Which of the engine's own tools (skills, <c>margo-state</c>, the office queue, approvals, documents, the manager
+    /// channel, Work IQ) a turn offers: called with each name; false leaves it out. Null (the default) offers them all.
+    /// It only narrows what is offered: a call to a tool left out still runs only if the host passed what it needs (a
+    /// host without state passes no <c>state</c>, so <c>margo-state</c> is refused). Registered tools are not filtered.
+    /// No Python equivalent.
+    /// </summary>
+    public Func<string, bool>? OfferBuiltIn { get; init; }
 }
 
 /// <summary>
@@ -191,7 +216,7 @@ public sealed class Engine
     /// </summary>
     /// <param name="text">The manager's message.</param>
     /// <param name="mode">One of <see cref="RunModes"/>.</param>
-    /// <param name="guard">The only path to Work IQ.</param>
+    /// <param name="guard">The only path to Work IQ; null for a host without Work IQ (no Work IQ tool is offered).</param>
     /// <param name="office">The office queue (attended runs only), or null.</param>
     /// <param name="state">This instance's <c>margo-state</c> tool, or null where Margo's state is not reachable.</param>
     /// <param name="history">An earlier turn's <see cref="EngineResult.History"/> to continue from; null or empty starts
@@ -202,24 +227,28 @@ public sealed class Engine
     /// key (never a name or address); null or empty sends none.</param>
     /// <param name="cancellationToken">Cancels the turn.</param>
     /// <exception cref="MalformedModelResponseException">The model answered with a shape Python fails on.</exception>
-    public async Task<EngineResult> RunAsync(string text, string? mode, WorkIQGuard guard, IOfficeRequests? office = null,
+    /// <param name="registry">The host's own guarded tool sources, offered after the built-in tools; null for none.</param>
+    /// <exception cref="ToolRegistryException">A registered tool's name is invalid or taken.</exception>
+    public async Task<EngineResult> RunAsync(string text, string? mode, WorkIQGuard? guard, IOfficeRequests? office = null,
                                              IStateCommands? state = null, JsonArray? history = null,
                                              DateTimeOffset? now = null, string? preferencesPath = null, string? cacheKey = null,
                                              IApprovalRequests? approvals = null, IDocuments? documents = null,
-                                             IManagerChannel? channel = null, CancellationToken cancellationToken = default)
+                                             IManagerChannel? channel = null, ToolRegistry? registry = null,
+                                             CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
-        ArgumentNullException.ThrowIfNull(guard);
         var library = new SkillLibrary(RepoRoot, preferencesPath ?? PreferencesPath);
         approvals = mode == RunModes.Attended ? approvals : null;
         documents = mode == RunModes.Attended ? documents : null;
         channel = mode is RunModes.Attended or RunModes.Unattended ? channel : null;
         // Work IQ's write tools are offered only where the guard would run them: as herself, in a turn her manager started.
-        var ownWrites = mode == RunModes.Attended && guard.AllowsOwnWrites;
-        var instructions = EngineTools.StableInstructions(RepoRoot, TimeZone, library, guard.PrincipalAccess, approvals is not null, documents is not null,
-                                                          channel is not null, ownWrites);
+        var ownWrites = mode == RunModes.Attended && guard is not null && guard.AllowsOwnWrites;
+        var instructions = Options.StableInstructions is { } own ? own(library)
+            : EngineTools.StableInstructions(RepoRoot, TimeZone, library, guard?.PrincipalAccess, approvals is not null, documents is not null,
+                                             channel is not null, ownWrites);
         // Work IQ describes its own tools (tools/list); the guard limits them to what it allows.
-        var tools = EngineTools.FunctionTools(mode, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false), ownWrites);
+        var tools = guard is null ? EngineTools.FunctionTools(mode, null, ownWrites: false, workIQ: false)
+            : EngineTools.FunctionTools(mode, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false), ownWrites);
         if (approvals is not null)
         {
             tools.Add(EngineTools.ApprovalToolDefinition());
@@ -234,6 +263,26 @@ public sealed class Engine
         {
             tools.Add(EngineTools.TellManagerToolDefinition());
             tools.Add(EngineTools.ShareWithManagerToolDefinition());
+        }
+
+        if (Options.OfferBuiltIn is { } offer)
+        {
+            foreach (var tool in tools.ToArray())
+            {
+                if (PyNode.AsString(tool?["name"]) is not { } name || !offer(name))
+                {
+                    tools.Remove(tool);
+                }
+            }
+        }
+
+        // The host's own sources come last, so a turn without any sends the same tools, byte for byte, as before.
+        var registered = registry is null ? RegisteredTools.None
+            : await registry.ResolveAsync(mode, EngineTools.ReservedNames.Concat(tools.Select(tool => PyNode.AsString(tool?["name"]) ?? "")),
+                                          cancellationToken).ConfigureAwait(false);
+        foreach (var definition in registered.Definitions)
+        {
+            tools.Add(PyNode.Copy(definition));
         }
         var earlier = history is null ? [] : (JsonArray)PyNode.Copy(history)!;
         var message = new JsonObject { ["role"] = "user", ["content"] = EngineTools.TimeLine(TimeZone, now) + "\n\n" + text };
@@ -290,7 +339,7 @@ public sealed class Engine
                 items.Add(PyNode.Copy(item));
             }
 
-            var results = await DispatchAllAsync(calls, mode, guard, office, library, state, approvals, documents, channel, cancellationToken).ConfigureAwait(false);
+            var results = await DispatchAllAsync(calls, mode, guard, office, library, state, approvals, documents, channel, registered, cancellationToken).ConfigureAwait(false);
             usage = usage with { ToolCalls = usage.ToolCalls + calls.Count };
             for (var index = 0; index < calls.Count; index++)
             {
@@ -299,7 +348,10 @@ public sealed class Engine
                 {
                     ["type"] = "function_call_output",
                     ["call_id"] = PyNode.Copy(Get(calls[index], "call_id")),
-                    ["output"] = Options.MarkObservedData ? EngineTools.ModelOutput(function, results[index], Options.MaxToolOutputChars)
+                    // A registered source's results are always marked, whatever MarkObservedData says: it governs Margo's
+                    // own tools only.
+                    ["output"] = Options.MarkObservedData || registered.Contains(function)
+                        ? registered.ModelOutput(function, results[index], Options.MaxToolOutputChars)
                         : EngineTools.Clip(results[index], Options.MaxToolOutputChars),
                 });
             }
@@ -347,15 +399,19 @@ public sealed class Engine
     /// safe to call concurrently); every other call, <c>margo-state</c> above all, runs alone, in order, so a read
     /// never overlaps a state change the model asked for before or after it.
     /// </summary>
-    private async Task<JsonNode?[]> DispatchAllAsync(List<JsonNode?> calls, string? mode, WorkIQGuard guard, IOfficeRequests? office,
+    private async Task<JsonNode?[]> DispatchAllAsync(List<JsonNode?> calls, string? mode, WorkIQGuard? guard, IOfficeRequests? office,
                                                      SkillLibrary library, IStateCommands? state, IApprovalRequests? approvals,
-                                                     IDocuments? documents, IManagerChannel? channel, CancellationToken cancellationToken)
+                                                     IDocuments? documents, IManagerChannel? channel, RegisteredTools registered,
+                                                     CancellationToken cancellationToken)
     {
         var results = new JsonNode?[calls.Count];
         bool Read(int at) => PyNode.AsString(Get(calls[at], "name"))?.StartsWith(EngineTools.Prefix, StringComparison.Ordinal) == true;
-        Task<JsonNode?> One(int at) =>
-            DispatchAsync(Get(calls[at], "name"), Get(calls[at], "arguments"), mode, guard, office, library, state, approvals, documents, channel,
-                          cancellationToken);
+        Task<JsonNode?> One(int at)
+        {
+            Starting(PyNode.AsString(Get(calls[at], "name")));
+            return DispatchAsync(Get(calls[at], "name"), Get(calls[at], "arguments"), mode, guard, office, library, state, approvals, documents,
+                                 channel, registered, cancellationToken);
+        }
 
         var index = 0;
         while (index < calls.Count)
@@ -394,6 +450,24 @@ public sealed class Engine
         return results;
     }
 
+    /// <summary>Tells the host a tool call is starting; its failure is ignored.</summary>
+    private void Starting(string? function)
+    {
+        if (Options.ToolStarting is not { } starting || function is null)
+        {
+            return;
+        }
+
+        try
+        {
+            starting(function);
+        }
+        catch (Exception exc) when (exc is not OutOfMemoryException)
+        {
+            // Progress is a courtesy to the host's page; it never ends a turn.
+        }
+    }
+
     /// <summary>Adds one response's <c>usage</c> to the turn's. Counts only; a response without usage adds a request.</summary>
     private static EngineUsage Count(EngineUsage usage, JsonObject response)
     {
@@ -421,18 +495,19 @@ public sealed class Engine
     /// <param name="name">The function name the model called (any JSON value).</param>
     /// <param name="rawArguments">The model's <c>arguments</c> (normally a JSON string).</param>
     /// <param name="mode">The run mode.</param>
-    /// <param name="guard">The only path to Work IQ.</param>
+    /// <param name="guard">The only path to Work IQ; null where the host has none (Work IQ calls are refused).</param>
     /// <param name="office">The office queue, or null.</param>
     /// <param name="library">The turn's skill library.</param>
     /// <param name="state">The <c>margo-state</c> tool, or null.</param>
     /// <param name="approvals">The approval cards of an attended chat turn, or null.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    public static async Task<JsonNode?> DispatchAsync(JsonNode? name, JsonNode? rawArguments, string? mode, WorkIQGuard guard,
+    /// <param name="registered">This turn's registered tools (<see cref="ToolRegistry.ResolveAsync"/>), or null.</param>
+    public static async Task<JsonNode?> DispatchAsync(JsonNode? name, JsonNode? rawArguments, string? mode, WorkIQGuard? guard,
                                                       IOfficeRequests? office, SkillLibrary library, IStateCommands? state = null,
                                                       IApprovalRequests? approvals = null, IDocuments? documents = null,
-                                                      IManagerChannel? channel = null, CancellationToken cancellationToken = default)
+                                                      IManagerChannel? channel = null, RegisteredTools? registered = null,
+                                                      CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(guard);
         ArgumentNullException.ThrowIfNull(library);
         JsonNode? arguments;
         if (!PyJson.Truthy(rawArguments))
@@ -464,7 +539,8 @@ public sealed class Engine
         if (function is not null && function.StartsWith(EngineTools.Prefix, StringComparison.Ordinal))
         {
             var tool = function[EngineTools.Prefix.Length..];
-            if (!GuardPolicy.ToolArgs.ContainsKey(tool) || (GuardPolicy.WriteTools.Contains(tool) && !(mode == RunModes.Attended && guard.AllowsOwnWrites)))
+            if (guard is null || !GuardPolicy.ToolArgs.ContainsKey(tool)
+                || (GuardPolicy.WriteTools.Contains(tool) && !(mode == RunModes.Attended && guard.AllowsOwnWrites)))
             {
                 return Refused("not available in this version");
             }
@@ -561,6 +637,11 @@ public sealed class Engine
             {
                 return new JsonObject { ["status"] = "error", ["reason"] = "the request queue could not be read" };
             }
+        }
+
+        if (registered is not null && registered.TryGetSource(function, out var source))
+        {
+            return await source.CallAsync(function!, given, mode, cancellationToken).ConfigureAwait(false);
         }
 
         return Refused("unknown tool");

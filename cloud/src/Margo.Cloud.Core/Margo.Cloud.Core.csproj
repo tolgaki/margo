@@ -2,10 +2,14 @@
 
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.Core</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Margo Cloud's identifiers and the agent binding (IAgentBinding, AccountBinding): whose state, who approves, whose Work IQ data.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Margo.Cloud.Core.Tests" />
+    <!-- The Python value helpers, shared with the hosting model that moved out of this project. -->
+    <InternalsVisibleTo Include="Margo.Cloud.Hosting" />
   </ItemGroup>
 
 </Project>

@@ -66,7 +66,7 @@ stops the microphone tracks and closes the AudioContext.
 ## Tests
 
 ```sh
-node --test cloud/src/Margo.Cloud.Voice/wwwroot/*.test.mjs
+node --test cloud/src/Margo.Cloud.Instance/Voice/wwwroot/*.test.mjs
 ```
 
 Node 22 treats a bare directory argument (`node --test <dir>/`) as a file to
