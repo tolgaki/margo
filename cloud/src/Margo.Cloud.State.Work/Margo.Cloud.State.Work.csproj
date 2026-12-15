@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
     <InternalsVisibleTo Include="Margo.Cloud.State.Tests" />
     <!-- The contract probe twin (never shipped in Release) drives internal entry points, as the Python probe does. -->
     <InternalsVisibleTo Include="Margo.Cloud.State.Probes" />
