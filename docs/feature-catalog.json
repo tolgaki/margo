@@ -3580,6 +3580,109 @@
         "An agent that is not available is reported as such; Margo does not answer in its name",
         "An agent's answer carries no sensitivity label"
       ]
+    },
+    {
+      "id": "delegated-requests",
+      "name": "Hand Margo a request she breaks into sub-tasks",
+      "user_goal": "Ask Margo for work that takes several steps or other people and have her plan sub-tasks, do the work, track who she waits on and when to follow up, and report back",
+      "availability": "implemented",
+      "implementation_kind": "runtime",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Explicit account configured via margo_store.py init",
+        "Explicit request_state.py init"
+      ],
+      "surfaces": [
+        "cli"
+      ],
+      "approval": "A request record is not an approval; on the desktop every message to someone else goes through the action desk",
+      "guide": {
+        "path": "docs/how-to/requests-and-sub-tasks.md",
+        "anchor": "check-whats-open"
+      },
+      "sources": [
+        "skills/chief-of-staff/references/requests.md",
+        "skills/chief-of-staff/scripts/request_state.py",
+        "tests/test_request_state.py"
+      ],
+      "router_refs": [
+        {
+          "path": "skills/chief-of-staff/SKILL.md",
+          "label": "Requests with sub-tasks"
+        }
+      ],
+      "automation_refs": [],
+      "cli_refs": [
+        {
+          "path": "skills/chief-of-staff/scripts/request_state.py",
+          "commands": [
+            "init",
+            "record-id",
+            "create",
+            "update",
+            "reply",
+            "due",
+            "remind",
+            "close",
+            "list",
+            "show",
+            "digest"
+          ]
+        }
+      ],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "delegated-requests"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "Plan quality and whether a reply completes the request are the model's judgment and are not evaluated",
+        "Replies are matched by directory ID or exact address recorded in the plan, or by conversation for a person recorded with neither",
+        "On the desktop a reply is recorded when Margo reads it in a session; nothing watches for replies between sessions"
+      ]
+    },
+    {
+      "id": "cloud-requests",
+      "name": "Ask Margo Cloud by Teams, email or voice and let her see it through",
+      "user_goal": "Hand Margo Cloud a multi-step request in the one-to-one chat or by email, have her pick it up again when someone answers, hear about overdue replies once, and ask where it stands in chat or by voice",
+      "availability": "limited",
+      "implementation_kind": "runtime",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Margo Cloud deployed and an instance hired (docs/autopilot-deployment.md)",
+        "Follow-up notes: MARGO_LISTEN_MINUTES above 0 and MARGO_INSTANCE_MIN_REPLICAS=1"
+      ],
+      "surfaces": [
+        "margo-cloud"
+      ],
+      "approval": "Only the manager's one-to-one chat lets Margo message others, as herself; email, voice and reply runs only draft and reach the manager alone, and the follow-up pass never nudges anyone",
+      "guide": {
+        "path": "docs/how-to/requests-and-sub-tasks.md",
+        "anchor": "where-your-request-can-come-from"
+      },
+      "sources": [
+        "cloud/src/Margo.Cloud.State.Tasks/RequestStore.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Requests.cs",
+        "cloud/src/Margo.Cloud.Instance/Orchestrator/Orchestrator.cs",
+        "cloud/src/Margo.Cloud.Host/RoomListener.cs",
+        "cloud/contracts/state/requests/lifecycle.json",
+        "cloud/tests/Margo.Cloud.Orchestrator.Tests/RequestTests.cs",
+        "cloud/tests/Margo.Cloud.Voice.Tests/SessionFlowTests.cs"
+      ],
+      "router_refs": [],
+      "automation_refs": [],
+      "cli_refs": [],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "cloud-requests"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "Evidence is C# tests against fakes (RequestTests, SessionFlowTests) and the request parity scenarios, run by dotnet test and state_parity.py; built, not verified in a tenant",
+        "Whether a plan is good and whether a reply completes a request are the model's judgment and are not evaluated",
+        "A follow-up note whose delivery is unknown is not resent; the background-run cooldown and daily count reset when the container restarts",
+        "Open requests are left out of group chats, channels and meetings"
+      ]
     }
   ]
 }

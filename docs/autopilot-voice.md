@@ -53,6 +53,10 @@ limits as Margo in Teams. Voice is another way into the same Margo, not a second
    takes seconds, so she says a short progress line ("checking your calendar") while it runs.
 6. **Her own voice**, as a custom voice under Microsoft's Limited Access rules, with an interim
    built-in voice until it is approved.
+6a. **Same requests.** The session's instructions end with the manager's open requests (the `request_state.py`
+   digest, read when the session starts), so "where are we on the launch?" has the same answer as in chat
+   ([requests and sub-tasks](how-to/requests-and-sub-tasks.md)). A spoken new request is planned in the chat, not sent
+   to anyone from voice.
 7. **Privacy and disclosure.** No audio or transcript is stored. The page states, in text, that Margo is an AI voice
    before the session starts. Saying so aloud at the start is an instruction to the model, not something the server
    enforces.

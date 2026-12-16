@@ -482,6 +482,16 @@ something owed, a change to their plans). If it may matter, she investigates wit
 conversation, related mail, meetings, documents) and sends one short note with what she found. Otherwise she sends
 nothing. When the manager emails her, she answers them by email the same way.
 
+**Requests with sub-tasks.** When the manager asks for something that takes several steps or other people, Margo
+records a plan in her state (`request_state.py`) and works through it ([requests and sub-tasks](how-to/requests-and-sub-tasks.md)).
+An email from the manager starts a **request run**: she plans, researches and answers by email, and drafts any message
+to someone else for the manager's go-ahead in their one-to-one chat. When someone she is waiting on writes to her, the
+message is recorded as their reply and a request run (her own access only) carries the work on and tells the manager,
+instead of an observation run; she never answers them from it. After each listening pass she checks the follow-up dates
+and sends the manager one note about the replies that are overdue, never a nudge to the people themselves. The
+manager's open requests are in her context in the one-to-one chat and in voice, never in a group chat or channel.
+Request runs count toward `MARGO_BACKCHANNEL_DAILY_RUNS`.
+
 **In the room.** Margo also learns from conversations she is part of, not only from messages addressed to her: every
 `MARGO_LISTEN_MINUTES` she reads, through Work IQ with her own token, what was said since the last pass in the group
 chats, meeting chats and Teams channels she is a member of (up to 8 rooms with new messages and 6 channels a pass, each

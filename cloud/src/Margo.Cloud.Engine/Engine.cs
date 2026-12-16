@@ -245,7 +245,7 @@ public sealed class Engine
         var ownWrites = mode == RunModes.Attended && guard is not null && guard.AllowsOwnWrites;
         var instructions = Options.StableInstructions is { } own ? own(library)
             : EngineTools.StableInstructions(RepoRoot, TimeZone, library, guard?.PrincipalAccess, approvals is not null, documents is not null,
-                                             channel is not null, ownWrites);
+                                             channel is not null, ownWrites, requests: channel is not null && state is not null);
         // Work IQ describes its own tools (tools/list); the guard limits them to what it allows.
         var tools = guard is null ? EngineTools.FunctionTools(mode, null, ownWrites: false, workIQ: false)
             : EngineTools.FunctionTools(mode, await guard.ServerToolsAsync(cancellationToken).ConfigureAwait(false), ownWrites);

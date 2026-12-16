@@ -169,6 +169,10 @@ public sealed partial class StateCommands : IStateCommands
                 ["health", "record-id", "list", "show", "history", "replan-preview"],
                 ["create", "start", "charge", "finish", "resume", "retry", "reconcile", "recover", "sync"],
                 ["pause", "cancel", "replan"]),
+            ["request_state.py"] = Classes(
+                ["record-id", "list", "show", "digest", "due"],
+                ["create", "update", "reply", "remind", "close"],
+                []),
             // Stateless helpers without subcommands: they compute over input and touch no state.
             ["capacity.py"] = Stateless(),
             ["teams_feedback.py"] = Stateless(),
@@ -176,7 +180,7 @@ public sealed partial class StateCommands : IStateCommands
         };
 
     /// <summary><c>STATEFUL</c>: the scripts that get <c>--account</c> and <c>--state-dir</c>.</summary>
-    public static IReadOnlySet<string> Stateful { get; } = Set("work_state.py", "proactive_state.py", "memory_state.py", "task_state.py");
+    public static IReadOnlySet<string> Stateful { get; } = Set("work_state.py", "proactive_state.py", "memory_state.py", "task_state.py", "request_state.py");
 
     private const string Execution = "the execution journal arrives with approval cards; until then Margo proposes and the manager acts";
 
@@ -198,6 +202,7 @@ public sealed partial class StateCommands : IStateCommands
         [("memory_state.py", "migrate")] = "the hosting service migrates private state",
         [("memory_state.py", "export")] = "writes a file outside private state",
         [("task_state.py", "init")] = "the hosting service initialises private state",
+        [("request_state.py", "init")] = "the hosting service initialises private state",
     };
 
     /// <summary><c>FORBIDDEN_OPTIONS</c>: options only the service supplies.</summary>

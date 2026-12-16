@@ -455,9 +455,16 @@ public sealed class StateCommandTests
             commands[script] = entry;
         }
 
+        // request_state.py is newer than the recorded answers (deliberate deviation, PORTING.md): its entries are checked
+        // here and taken out before the comparison.
+        Assert.Equal("""{"read": ["digest", "due", "list", "record-id", "show"], "private": ["close", "create", "remind", "reply", "update"], "human": []}""",
+                     Fixtures.Dumps(commands["request_state.py"]));
+        commands.Remove("request_state.py");
         Assert.Equal(Fixtures.Dumps(python["commands"]), Fixtures.Dumps(commands));
-        Assert.Equal(Fixtures.Dumps(python["stateful"]), Fixtures.Dumps(PyNode.StrList(PyText.Sorted(StateCommands.Stateful))));
-        var notHosted = new JsonArray(StateCommands.NotHostedCommands.OrderBy(p => p.Key.Script, PyRepr.StringComparer).ThenBy(p => p.Key.Command, PyRepr.StringComparer)
+        Assert.Equal(Fixtures.Dumps(python["stateful"]), Fixtures.WithoutRequests(Fixtures.Dumps(PyNode.StrList(PyText.Sorted(StateCommands.Stateful)))));
+        Assert.Equal("the hosting service initialises private state", StateCommands.NotHostedCommands[("request_state.py", "init")]);
+        var notHosted = new JsonArray(StateCommands.NotHostedCommands.Where(p => p.Key.Script != "request_state.py")
+            .OrderBy(p => p.Key.Script, PyRepr.StringComparer).ThenBy(p => p.Key.Command, PyRepr.StringComparer)
             .Select(p => (JsonNode?)new JsonArray(p.Key.Script, p.Key.Command, p.Value)).ToArray());
         Assert.Equal(Fixtures.Dumps(python["not_hosted_commands"]), Fixtures.Dumps(notHosted));
         var modeClasses = new JsonObject();

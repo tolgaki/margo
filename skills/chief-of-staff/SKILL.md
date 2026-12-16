@@ -257,6 +257,7 @@ Pick the routine that matches the request; combine as needed. Full procedures ar
 | **Memory and context** | "what do you remember", "remember this", "forget this", "find related context", "what have you learned" | `references/memory.md` |
 | **Dream reflection** | "Dream about yesterday", "save a session checkpoint", "review Dream", "reflect on our sessions" | `references/dream.md` |
 | **Task progress** | "where did you stop", "resume that task", "pause this task", "cancel the remaining steps" | `references/task-runs.md` |
+| **Requests with sub-tasks** | "find out from Dana and Lee and summarize", "get this going and tell me when it's done", "chase the vendor and report back", "where are we with that request" | `references/requests.md` |
 
 ## Proactive & scheduled operation
 

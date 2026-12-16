@@ -123,6 +123,16 @@ public sealed class TaskStoreTests
     }
 
     [Fact]
+    public void Request_schema_is_byte_identical_to_the_python_schema_and_the_script_is_discovered()
+    {
+        var python = File.ReadAllText(Path.Combine(RepositoryRoot(), "skills", "chief-of-staff", "scripts", "request_state.py"));
+        var start = python.IndexOf("SCHEMA = \"\"\"", StringComparison.Ordinal) + "SCHEMA = \"\"\"".Length;
+        var end = python.IndexOf("\"\"\"", start, StringComparison.Ordinal);
+        Assert.Equal(RequestStore.Schema, python[start..end]);
+        Assert.Contains("request_state.py", StateCli.StateCliHost.Scripts.Keys);
+    }
+
+    [Fact]
     public async Task Parallel_claims_reserve_global_budget_and_one_step_has_one_winner()
     {
         // test_parallel_claims_reserve_global_budget_and_one_step_has_one_winner: two connections race for one claim.

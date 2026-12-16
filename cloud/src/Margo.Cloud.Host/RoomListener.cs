@@ -8,6 +8,8 @@ namespace Margo.Cloud.Host;
 /// <summary>
 /// Margo in the room: every <see cref="HostSettings.ListenMinutes"/> minutes, reads what was said in the rooms she is a
 /// member of that she has not read yet, each room from its own checkpoint, and lets her tell her manager what matters (<see cref="Orchestrator.Orchestrator.ListenAsync"/>).
+/// Then tells the manager about replies their requests are still waiting on past the follow-up time
+/// (<see cref="Orchestrator.Orchestrator.FollowUpAsync"/>).
 /// Runs only in per-instance hosting with the backchannel on; it needs the instance kept running
 /// (<c>instanceMinReplicas</c> 1), since a container scaled to zero runs no timer.
 /// </summary>
@@ -48,6 +50,13 @@ public sealed class RoomListener(Margo.Cloud.Orchestrator.Orchestrator orchestra
             if (_logger.IsEnabled(LogLevel.Information))
             {
                 _logger.LogInformation("listen status={Status} rooms={Rooms} messages={Messages} notes={Notes} behind={Behind}", pass.Status, pass.Rooms, pass.Messages, pass.Notes, pass.Behind);
+            }
+
+            // Replies the manager's requests are still waiting on, past their follow-up time: one note to the manager.
+            var reminded = await orchestrator.FollowUpAsync(Token, stoppingToken).ConfigureAwait(false);
+            if (reminded > 0 && _logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("follow-ups reminded={Reminded}", reminded);
             }
         }
     }

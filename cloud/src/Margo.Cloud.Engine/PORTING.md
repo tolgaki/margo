@@ -226,6 +226,14 @@ failure of a write as `unknown`, and receipts are all as in Python.
 22. **The manager channel (Nov 25, 2026).** With an `IManagerChannel`, attended and unattended runs get `tell_manager`
     (`via` teams or email, `text`, optional `subject`) and `share_with_manager` (`link`, `role` read or write), and
     `ManagerChannelAddendum` explains them.
+23. **Requests (Dec 16, 2026).** `request_state.py` is a state script newer than the recorded Python answers: `StateCommands`
+    lists it (reads `record-id`, `list`, `show`, `digest`, `due`; private `create`, `update`, `reply`, `remind`,
+    `close`), it is stateful, and `init` is not hosted (the orchestrator does not create request records from a model
+    call; `create` works once the account is initialized). The function tools' script list, `NotHosted.Summary` and the
+    skill library text therefore differ from the recorded answers by exactly those entries; tests compare the recorded
+    Python text with them removed from the C# side (`Fixtures.WithoutRequests`) and assert the entries separately. With a
+    manager channel and the state tool, `StableInstructions(..., requests: true)` appends `RequestsAddendum` (keep a
+    request's plan with `request_state.py`; continue an open one rather than start another; who may send what).
 
 ## Delegation-mode instructions (Nov 21, 2026)
 

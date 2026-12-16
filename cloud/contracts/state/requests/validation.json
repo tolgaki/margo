@@ -1,0 +1,2717 @@
+{
+ "description": "request_state.py create: every plan and sub-task validation failure in Python's order, replay of the same key and plan, a different plan under the same key.",
+ "steps": [
+  {
+   "script": "request_state.py",
+   "args": [
+    "init"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "t"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ],
+    "extra": 1
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": "teams",
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "fax",
+     "ref": "r"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": []
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": {}
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     },
+     {
+      "key": "a",
+      "title": "t",
+      "kind": "research"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": " ",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": 7,
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "voice",
+     "ref": ""
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "Bad",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "-a",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": 3,
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "find-context",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "send"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": [
+       "research"
+      ]
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": "find-context",
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "report"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context",
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       1
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": null,
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply"
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "id": "x"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "D",
+       "email": "x"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "D",
+       "address": " "
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "soon",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": 5,
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research",
+      "follow_up_at": "2026-01-01T00:00:00Z"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": null,
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research",
+      "note": ""
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research",
+      "extra": true
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     1
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "bad",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research",
+      "follow_up_at": null
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    " ",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "teams:activity-1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "teams:activity-1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "teams:activity-1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "title": "Another title",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "list",
+    "--state",
+    "all"
+   ],
+   "expect_exit": 0
+  }
+ ]
+}

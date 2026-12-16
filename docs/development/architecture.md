@@ -36,6 +36,7 @@ User request / scheduled manifest
 | Agent learning | Evidence-scoped capability/lesson/trend candidates, not executable self-modification | `memory_learning.py`, `memory_consolidation.py` |
 | Dream reflection | Opted-in current-session checkpoints, sourced episodes and candidate interpretations; existing memory provenance and task claims | `memory_dream.py`, `memory_state.py`, `references/dream.md` |
 | Task progress | Bounded runs, step claims, budgets, pause/cancel/recovery and links to the owners above | `task_runs.py`, `task_state.py` |
+| Requests | A user's multi-step ask: its sub-task plan, who it waits on, replies, follow-up dates and links to the owners above (never a copy of an obligation or approval) | `request_state.py` |
 | Rolling agendas / relationships | Human-editable private discussion surfaces, not duplicate obligation stores | `references/one-on-ones.md`, `references/relationships.md` |
 | Team decisions | Approved shared-log records and supersession chain | `skills/decision-log/` |
 | Schedules | Names, cadence and unattended prompts | `automations/*.md` |
@@ -55,6 +56,7 @@ the checkout and survives uninstall.
 | Record source coverage or publication state | `proactive_state.py` | Existing coverage, queue and receipt APIs |
 | Inspect or explicitly change memory | `memory_state.py` | Memory modules listed above |
 | Inspect or explicitly change a task attempt | `task_state.py` | `task_runs.py`, linking the other owners |
+| Plan and track a request's sub-tasks, replies and follow-ups | `request_state.py` | Its own tables, linking the other owners |
 | Diagnose setup, versions and operational state | `margo_doctor.py` | Read-only health aggregation |
 
 Use each command's `--help` and its linked procedure for input shapes. The canvas adapters
