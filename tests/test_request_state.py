@@ -36,15 +36,15 @@ def sample(channel="teams", ref="teams:activity-1"):
 class RequestStateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
+        # A cleanup, not tearDown: cleanups run last-in first-out after tearDown, so every store opened later
+        # closes before the directory goes (Windows refuses to delete an open SQLite file).
+        self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.account = "request-fixture@example.com"
         os.environ["MARGO_ALLOW_UNSAFE_STATE_DIR"] = "1"
         self.state = str(self.root / "state")
         self.env = dict(os.environ, COPILOT_HOME=str(self.root / "home"), MARGO_ACCOUNT=self.account,
                         MARGO_STATE_DIR=self.state)
-
-    def tearDown(self):
-        self.temp.cleanup()
 
     def store(self, read_only=False):
         store = RequestStore(self.account, self.state, read_only=read_only)
