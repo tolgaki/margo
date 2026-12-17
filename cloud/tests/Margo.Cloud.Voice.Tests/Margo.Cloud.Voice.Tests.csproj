@@ -16,6 +16,7 @@
     <ProjectReference Include="../../src/Margo.Cloud.StateCli/Margo.Cloud.StateCli.csproj" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" /> <!-- security pin, see Directory.Packages.props -->
     <!-- Tests only: mint a token the way Microsoft's libraries do and show the verifier accepts it. -->
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
   </ItemGroup>
