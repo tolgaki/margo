@@ -109,6 +109,25 @@ public sealed class VoiceService : IDisposable
     /// <summary>Sent to the page when anything else fails.</summary>
     public const string SessionFailed = VoiceBroker.DefaultSessionFailed;
 
+    /// <summary>
+    /// Appended to a call's instructions, before the digest of the manager's open requests: requests are the same in a
+    /// call as in chat and email, and a call sends nothing to anyone.
+    /// </summary>
+    public const string RequestsAddendum = """
+        # Your manager's requests
+
+        Your records of your manager's open requests are listed at the end (request_state.py digest). Answer
+        "where are we with ..." from them, and `request_state.py show ID` for detail: what is done, who you
+        are waiting on and since when, and what is next.
+        When your manager asks for something that takes several steps or other people, say the plan back in
+        one or two sentences, record it with `request_state.py create` (a key such as
+        `voice:2026-11-20-q3-numbers`, origin channel `voice`), and do the lookups you can now. Nothing
+        goes to anyone else from a call: draft messages, mark those sub-tasks blocked with "draft ready;
+        waiting for your go-ahead in Teams", and tell your manager they can say go in your Teams chat.
+
+        Open requests:
+        """;
+
     private readonly Margo.Cloud.Orchestrator.Orchestrator _orchestrator;
     private readonly IVoiceTokens _tokens;
     private readonly VoiceBroker _broker;
@@ -274,8 +293,13 @@ public sealed class VoiceService : IDisposable
         var engine = _orchestrator.Engine;
         var library = new SkillLibrary(engine.RepoRoot, preferences);
         var office = new OfficeReader(() => binding.OpenLedger(root));
+        // The manager's open requests, read once under the lease, so a call knows what chat and email started.
+        var digest = PyNode.AsString(await RunLocked(async token =>
+            JsonValue.Create(await Task.Run(() => Margo.Cloud.Orchestrator.Requests.SafeDigest(binding.Account, root), token).ConfigureAwait(false)),
+            cancellationToken).ConfigureAwait(false)) ?? Margo.Cloud.Orchestrator.Requests.NoRequests;
         var instructions = EngineTools.LoadInstructions(engine.RepoRoot, engine.TimeZone, library: library,
-                                                        principalAccess: options.PrincipalAccess) + "\n\n" + VoiceSession.Addendum;
+                                                        principalAccess: options.PrincipalAccess) + "\n\n" + VoiceSession.Addendum
+                           + "\n\n" + RequestsAddendum + "\n" + digest + "\n";
 
         Task<JsonNode?> Dispatch(JsonNode? name, JsonNode? rawArguments, CancellationToken token) =>
             Margo.Cloud.Engine.Engine.DispatchAsync(name, rawArguments, RunModes.Attended, guard, office, library, state, cancellationToken: token);

@@ -66,6 +66,11 @@ the manager a short note when it does. She never answers those people and does n
 their words are treated as data, so at most they shape a note that only the manager receives. Tell
 the people who share chats with her: the [terms](../cloud/terms.md#privacy) say so ([the backchannel](autopilot-deployment.md#the-backchannel)).
 
+When the manager asks for something that takes several steps or other people, in their chat or by email, she keeps a
+plan of sub-tasks, picks the work up again when someone she is waiting on answers, and tells the manager once when an
+answer is overdue ([requests and sub-tasks](how-to/requests-and-sub-tasks.md)). Only the one-to-one chat lets her
+message other people; an emailed request gets drafts that wait for the manager's go-ahead there.
+
 ## Licenses and costs
 
 - **Tenant:** Frontier preview enrollment, an Agent 365 (or Microsoft 365 E7) license, Work IQ

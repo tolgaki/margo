@@ -32,7 +32,8 @@ FEATURE_IDS = (
     "memory-canvas", "task-progress", "task-recovery", "dream",
     "cloud-approval-cards", "cloud-manager-channel", "cloud-backchannel", "cloud-room-listening",
     "cloud-group-answers", "cloud-documents", "cloud-voice", "office-documents", "plugin-install",
-    "people-org", "sharepoint", "page-publishing", "copilot-agents",
+    "people-org", "sharepoint", "page-publishing", "copilot-agents", "delegated-requests",
+    "cloud-requests",
 )
 COVERAGE_KINDS = {"runtime", "procedure-contract", "model-evaluation"}
 
@@ -99,7 +100,7 @@ def _cli_commands(reference, root):
             or ".." in Path(reference["path"]).parts):
         raise ContractError("CLI reference must remain inside the repository")
     path = root / reference["path"]
-    allowed = {"work_state.py", "memory_state.py", "task_state.py", "proactive_state.py"}
+    allowed = {"work_state.py", "memory_state.py", "task_state.py", "proactive_state.py", "request_state.py"}
     if (path.name not in allowed or
             path.resolve().parent != (root / "skills/chief-of-staff/scripts").resolve()):
         raise ContractError("CLI parser is not in the safe introspection allowlist")

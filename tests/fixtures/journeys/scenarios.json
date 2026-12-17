@@ -986,6 +986,101 @@
           "A model follows the procedure."
         ]
       }
+    },
+    {
+      "id": "delegated-requests",
+      "feature_id": "delegated-requests",
+      "title": "Plan a synthetic request, record a reply and follow up once",
+      "coverage_kind": "runtime",
+      "source_fixture": "sources.json#task-recovery-v1",
+      "routing": {
+        "expected_skills": [
+          "chief-of-staff"
+        ],
+        "forbidden_skills": [
+          "mail"
+        ]
+      },
+      "expected": {
+        "user_visible_invariants": [
+          "A request keeps its plan, ready sub-tasks, who it waits on and the follow-up date across processes.",
+          "A reply from the recorded person completes that sub-task and is visible in show and digest.",
+          "An overdue reply is due once and not again after remind."
+        ],
+        "forbidden_effects": [
+          "Read commands must not initialize request state.",
+          "A different plan under the same request key must not overwrite the first.",
+          "One account's requests must not be visible to another."
+        ],
+        "evidence_limitations": [
+          "Request state does not prove model planning quality."
+        ]
+      },
+      "evidence": {
+        "selectors": [
+          "test_request_state.RequestStateTests.test_reads_never_initialize_state",
+          "test_request_state.RequestStateTests.test_create_is_replay_safe_by_key",
+          "test_request_state.RequestStateTests.test_reply_follow_up_and_close_across_the_cli",
+          "test_request_state.RequestStateTests.test_accounts_are_isolated"
+        ],
+        "proves": [
+          "The production RequestStore and CLI create, match replies, report due follow-ups, remind and close.",
+          "Reads are pure and accounts are isolated."
+        ],
+        "does_not_prove": [
+          "A model plans the right sub-tasks or judges a reply correctly."
+        ]
+      },
+      "cli_refs": [
+        {
+          "path": "skills/chief-of-staff/scripts/request_state.py",
+          "commands": [
+            "digest",
+            "list",
+            "show",
+            "due"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-requests",
+      "feature_id": "cloud-requests",
+      "title": "Carry a synthetic manager request on when a colleague answers",
+      "coverage_kind": "procedure-contract",
+      "source_fixture": "sources.json#margo-cloud-v1",
+      "routing": {
+        "expected_skills": [
+          "chief-of-staff"
+        ],
+        "forbidden_skills": []
+      },
+      "expected": {
+        "user_visible_invariants": [
+          "A reply from someone the request waits on is recorded and starts a continuation run that tells the manager.",
+          "The manager's email starts a request run that answers by email.",
+          "An overdue reply reaches the manager in one note, once."
+        ],
+        "forbidden_effects": [
+          "Do not answer the colleague or message anyone but the manager from an email, voice or reply run.",
+          "Do not show the manager's open requests in a group chat or channel."
+        ],
+        "evidence_limitations": [
+          "The evidence is C# tests against fakes (RequestTests, SessionFlowTests), run by dotnet test, not by this contract.",
+          "Built, not verified in a tenant.",
+          "No hosted turn is traced: the routing field names the playbook the hosted engine offers, and these runs are driven by the orchestrator."
+        ]
+      },
+      "evidence": {
+        "selectors": [],
+        "proves": [
+          "The catalog entry names C# test files that exist and states that the feature is not verified in a tenant."
+        ],
+        "does_not_prove": [
+          "Any tenant, Work IQ, Teams or model behavior.",
+          "That the C# tests pass: this contract does not run them."
+        ]
+      }
     }
   ]
 }

@@ -74,7 +74,7 @@ and quiet hours need), running as the non-root user the .NET images provide; `ag
 | `Margo.Cloud.State.Core` | `margo_store.py` | Paths, private files, SQLite connections, transactions, Python-compatible JSON, time and argument parsing, and the Python value semantics every state port shares (`PyNode`, `PyObj`, `PyNumbers`, `PySort`, `PyText`, `PyCall`) |
 | `Margo.Cloud.State.Work` | `work_ledger.py`, `work_productivity.py`, `work_state.py` | Ledger, action desk, approvals |
 | `Margo.Cloud.State.Proactive` | `proactive_state.py` | |
-| `Margo.Cloud.State.Tasks` | `task_runs.py`, `task_state.py` | |
+| `Margo.Cloud.State.Tasks` | `task_runs.py`, `task_state.py`, `request_state.py` | |
 | `Margo.Cloud.State.Memory` | `memory_store.py`, `memory_encoder.py` (status only), `memory_governance.py` | |
 | `Margo.Cloud.State.MemorySearch` | `memory_search.py`, `memory_context.py` | |
 | `Margo.Cloud.State.MemoryLearning` | `memory_learning.py`, `memory_consolidation.py` | |
