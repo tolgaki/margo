@@ -831,7 +831,8 @@ public sealed class Orchestrator
 
     /// <summary>
     /// The open requests for a run's text (<see cref="Requests.ContextBlock"/>), read inside the state lease. Empty when
-    /// there are none, unless <paramref name="always"/>, and when they could not be read (logged, by type only).
+    /// there are none, unless <paramref name="always"/>. When they could not be read (logged, by type only) the block
+    /// says so (<see cref="Requests.Unreadable"/>), so the run does not take it for "no requests".
     /// </summary>
     private async Task<string> RequestContextAsync(InstanceBinding binding, CancellationToken cancellationToken, bool always = false)
     {
@@ -843,7 +844,7 @@ public sealed class Orchestrator
         catch (Exception exc) when (exc is StateError or PySqliteError or PyOSError)
         {
             _logger.LogWarning("open requests not read: {Type}", exc.GetType().Name);
-            return "";
+            return Requests.ContextBlock(Requests.Unreadable);
         }
     }
 
@@ -1067,32 +1068,52 @@ public sealed class Orchestrator
             await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                var outcome = await sync.RunAsync(async token =>
+                // 1. Claim: the due replies are marked reminded and saved before anything is sent, so a pass that is
+                //    cut off after sending (cancelled, lease lost, save failed) never sends the same note again.
+                var claimed = await sync.RunAsync(token => Task.Run(() =>
                 {
-                    var due = await Task.Run(() => Requests.Due(binding.Account, StateRoot, Options.Clock.GetUtcNow()), token).ConfigureAwait(false);
-                    if (due.Count == 0)
+                    var due = Requests.Due(binding.Account, StateRoot, Options.Clock.GetUtcNow());
+                    foreach (var item in due)
                     {
-                        return 0;
+                        Requests.Remind(binding.Account, StateRoot, PyNode.AsString(item["request_id"])!, PyNode.AsString(item["task_key"])!);
                     }
 
-                    var result = await channel.TellAsync("teams", Requests.FollowUpNote(due), null, token).ConfigureAwait(false);
-                    var status = PyNode.AsString(result["status"]);
-                    if (status is not (GuardStatuses.Ok or GuardStatuses.Unknown))
-                    {
-                        _logger.LogWarning("follow-up note not sent: {Status}", status);
-                        return 0;
-                    }
+                    return due;
+                }, token), cancellationToken: cancellationToken).ConfigureAwait(false);
+                var due = claimed.Result;
+                if (due.Count == 0)
+                {
+                    return 0;
+                }
 
-                    await Task.Run(() =>
-                    {
-                        foreach (var item in due)
-                        {
-                            Requests.Remind(binding.Account, StateRoot, PyNode.AsString(item["request_id"])!, PyNode.AsString(item["task_key"])!);
-                        }
-                    }, token).ConfigureAwait(false);
+                // 2. Send, outside the state lease. Sent or unknown: settled (an unknown note is never sent twice).
+                var result = await channel.TellAsync("teams", Requests.FollowUpNote(due), null, cancellationToken).ConfigureAwait(false);
+                var status = PyNode.AsString(result["status"]);
+                if (status is GuardStatuses.Ok or GuardStatuses.Unknown)
+                {
                     return due.Count;
-                }, cancellationToken: cancellationToken).ConfigureAwait(false);
-                return outcome.Result;
+                }
+
+                // 3. Definitely not sent: release the claim so the next pass tries again.
+                _logger.LogWarning("follow-up note not sent: {Status}", status);
+                var retryAt = Options.Clock.GetUtcNow().AddMinutes(1).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+                await sync.RunAsync(token => Task.Run(() =>
+                {
+                    foreach (var item in due)
+                    {
+                        try
+                        {
+                            Requests.Remind(binding.Account, StateRoot, PyNode.AsString(item["request_id"])!, PyNode.AsString(item["task_key"])!, retryAt);
+                        }
+                        catch (StateError)
+                        {
+                            // Answered or closed since the claim: nothing to follow up any more.
+                        }
+                    }
+
+                    return 0;
+                }, token), cancellationToken: cancellationToken).ConfigureAwait(false);
+                return 0;
             }
             finally
             {

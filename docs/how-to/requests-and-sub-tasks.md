@@ -80,9 +80,11 @@ hear them.
 
 - Email, voice and replies from others never send messages to anyone but you. Only your 1:1 Teams
   chat with Margo Cloud does, as herself, and only for what you asked there.
-- Replies are matched by the person's directory ID or exact email address recorded in the plan. A
-  person recorded with neither is matched only in the same conversation; a reply from a different
-  address is not matched and is only queued for you.
+- Replies are matched by the person's directory ID or exact email address recorded in the plan (in
+  Margo Cloud, by the ID: hosted mail carries no verified address). A person recorded with neither is
+  matched only in the same group chat or channel. Only a sub-task whose ask actually went out is
+  matched or followed up, and a redelivered message is never counted twice. Anything not matched is
+  only queued for you.
 - A follow-up note whose delivery is unknown is not resent, so you may occasionally miss one. Ask
   "what's still open?" to see every waiting sub-task.
 - The cooldown and daily limit on background runs are kept in memory and reset when the instance

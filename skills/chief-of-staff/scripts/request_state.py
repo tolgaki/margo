@@ -359,13 +359,13 @@ class RequestStore:
             return self._show(request_id)
 
     def _waiting(self):
-        """Open await_reply sub-tasks of open requests, oldest request first."""
+        """await_reply sub-tasks of open requests marked waiting (the ask went out), oldest request first."""
         rows = self.conn.execute(
             "SELECT r.id AS request_id,r.data AS request_data,t.task_key,t.state,t.data FROM requests r "
             "JOIN request_tasks t ON t.request_id=r.id WHERE r.account=? AND r.state='open' "
             "ORDER BY r.created_at,r.id,t.position", (self.account,)).fetchall()
         for row in rows:
-            if row["state"] in CLOSED_TASK:
+            if row["state"] != "waiting":
                 continue
             data = parse_json(row["data"])
             if data["definition"]["kind"] == "await_reply":
@@ -382,6 +382,11 @@ class RequestStore:
         excerpt = optional(value.get("excerpt"), "excerpt", 1000)
         received = stamp(value["received_at"], "received_at")
         with self.transaction():
+            seen = self.conn.execute(
+                "SELECT e.data FROM request_events e JOIN requests r ON r.id=e.request_id "
+                "WHERE r.account=? AND e.event='reply' ORDER BY e.seq", (self.account,)).fetchall()
+            if any(parse_json(row["data"])["message_ref"] == message_ref for row in seen):
+                return {"matched": [], "message_ref": message_ref, "replayed": True}
             matched = []
             for row, data in list(self._waiting()):
                 person = data["definition"]["counterpart"]
@@ -404,7 +409,7 @@ class RequestStore:
                 self.conn.execute("UPDATE request_tasks SET state='done',data=?,updated_at=? WHERE request_id=? AND task_key=?",
                                   (canonical_json(data), utc_now(), match["request_id"], match["task_key"]))
                 self._event(match["request_id"], "reply", {"task": match["task_key"], "message_ref": message_ref})
-            return {"matched": matched, "message_ref": message_ref}
+            return {"matched": matched, "message_ref": message_ref, "replayed": False}
 
     def due(self, now=None):
         now = utc_now() if now is None else stamp(now, "now")

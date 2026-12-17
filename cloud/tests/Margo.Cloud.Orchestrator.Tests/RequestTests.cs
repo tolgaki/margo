@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Margo.Cloud.State.Core;
 using Xunit;
 
@@ -8,14 +9,18 @@ namespace Margo.Cloud.Orchestrator.Tests;
 /// Requests with sub-tasks: the manager asks in their 1:1 chat or by email, Margo records a plan, a reply from someone
 /// she waits on carries the work on, and a missing reply reaches the manager (and only the manager) once.
 /// </summary>
-public sealed class RequestTests
+public sealed partial class RequestTests
 {
     private const string ChatId = "19:margo-dana-one-on-one";
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     private static (Orchestrator Orchestrator, DirectoryTransport Transport, FakeModel Model) Create(TempState state, OrchestratorOptions? options,
-                                                                                               params object?[] script)
+                                                                                               params object?[] script) =>
+        Create(state, options, writes: 201, script);
+
+    private static (Orchestrator Orchestrator, DirectoryTransport Transport, FakeModel Model) Create(TempState state, OrchestratorOptions? options,
+                                                                                               int writes, params object?[] script)
     {
         var transport = new DirectoryTransport
         {
@@ -24,7 +29,7 @@ public sealed class RequestTests
                     {"results": [{"statusCode": 200, "data": {"value": [
                       {"id": "19:margo-dana-one-on-one", "chatType": "oneOnOne", "members": [{"userId": "margo-user-1"}, {"userId": "principal-1"}]}]}}]}
                     """))
-                : tool is "create_entity" or "do_action" ? Task.FromResult(Fixtures.Obj("""{"statusCode": 201}""")) : null,
+                : tool is "create_entity" or "do_action" ? Task.FromResult(Fixtures.Obj("{\"statusCode\": " + writes + "}")) : null,
         };
         var model = new FakeModel(script);
         var engine = new Margo.Cloud.Engine.Engine(model, "fictional-model", Fixtures.Root);
@@ -75,6 +80,20 @@ public sealed class RequestTests
             """),
     })));
 
+    [GeneratedRegex("req_[0-9a-f]{32}")]
+    private static partial Regex RequestId();
+
+    /// <summary>The model's next call after <see cref="Plan"/>: Rafa was asked, so his answer is now awaited.</summary>
+    private static Func<JsonObject, JsonNode?> Asked() => request => FakeModel.Response("r1b", FakeModel.Call("margo-state", PyJson.Dumps(new JsonObject
+    {
+        ["script"] = "request_state.py",
+        ["args"] = new JsonArray("update", RequestId().Matches(request.ToJsonString()).Last().Value, "--revision", "1", "--input", "-"),
+        ["input"] = PyJson.Loads("""{"tasks": [{"key": "ask-rafa", "state": "done"}, {"key": "rafa-reply", "state": "waiting"}]}"""),
+    }), "c1b"));
+
+    /// <summary>A manager turn that plans the request and records that Rafa was asked.</summary>
+    private static object?[] PlanAndAsk() => [Plan(), Asked(), FakeModel.Final("I've asked Rafa.")];
+
     private static IEnumerable<(string Tool, JsonObject Arguments, string Bearer)> Writes(DirectoryTransport transport) =>
         transport.Calls.Where(call => call.Tool is "create_entity" or "do_action");
 
@@ -83,21 +102,22 @@ public sealed class RequestTests
     {
         using var state = new TempState();
         var (orchestrator, transport, model) = Create(state, null,
-            Plan(), FakeModel.Final("I've recorded the plan."),
+            [.. PlanAndAsk(),
             FakeModel.Response("r2", FakeModel.Call("tell_manager", """{"via": "teams", "text": "Rafa says Friday works."}""")),
             FakeModel.Final("Told Dana."),
-            FakeModel.Final("Rafa said Friday works."));
+            FakeModel.Final("Rafa said Friday works.")]);
 
         // No request yet: the manager's chat carries no records block.
         await Handle(orchestrator, Manager("Find out from Rafa whether the launch can move to Friday.", "m-1"));
         Assert.DoesNotContain("open requests", model.Requests[0].ToJsonString(), StringComparison.Ordinal);
         Assert.Contains("req_", model.Requests[1].ToJsonString(), StringComparison.Ordinal);
+        Assert.Contains("asked_at", model.Requests[2].ToJsonString(), StringComparison.Ordinal);
 
         // Rafa answers: the reply is recorded against the sub-task and a continuation run (not an observation) follows.
         var reply = await Handle(orchestrator, Rafa());
         Assert.Equal(TurnStatuses.Queued, reply.Status);
         Assert.Null(reply.Reply); // never an answer to Rafa
-        var continuation = model.Requests[2].ToJsonString();
+        var continuation = model.Requests[3].ToJsonString();
         Assert.Contains("Someone you were waiting on for Dana", continuation, StringComparison.Ordinal);
         Assert.Contains("rafa-reply", continuation, StringComparison.Ordinal);
         Assert.DoesNotContain("An observation, not a request from your manager", continuation, StringComparison.Ordinal);
@@ -106,10 +126,10 @@ public sealed class RequestTests
 
         // Later in chat, the manager's turn starts from the records.
         await Handle(orchestrator, Manager("Where are we on the launch?", "m-2"));
-        var chat = model.Requests[4].ToJsonString();
+        var chat = model.Requests[5].ToJsonString();
         Assert.Contains("open requests (request_state.py digest)", chat, StringComparison.Ordinal);
         Assert.Contains("Launch date", chat, StringComparison.Ordinal);
-        Assert.Contains("1 of 3 sub-tasks done", chat, StringComparison.Ordinal);
+        Assert.Contains("2 of 3 sub-tasks done", chat, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -136,7 +156,7 @@ public sealed class RequestTests
     public async Task A_missing_reply_reaches_the_manager_once()
     {
         using var state = new TempState();
-        var (orchestrator, transport, _) = Create(state, null, Plan(), FakeModel.Final("I've recorded the plan."));
+        var (orchestrator, transport, _) = Create(state, null, PlanAndAsk());
         Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel)); // nothing recorded yet
         await Handle(orchestrator, Manager("Find out from Rafa whether the launch can move to Friday.", "m-1"));
 
@@ -159,5 +179,46 @@ public sealed class RequestTests
         var (orchestrator, transport, _) = Create(state, new OrchestratorOptions { Backchannel = false });
         Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel));
         Assert.Empty(transport.Calls);
+    }
+
+    [Fact]
+    public async Task A_reply_nobody_was_asked_for_yet_is_not_awaited()
+    {
+        // Planned, but the ask has not gone out (a draft waiting for the manager): no reminder, and Rafa's message is
+        // only an observation, not the awaited reply.
+        using var state = new TempState();
+        var (orchestrator, transport, model) = Create(state, null,
+            Plan(), FakeModel.Final("I've drafted the message to Rafa."), FakeModel.Final("Sent nothing."));
+        await Handle(orchestrator, Manager("Find out from Rafa whether the launch can move to Friday.", "m-1"));
+        Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel));
+        await Handle(orchestrator, Rafa());
+        Assert.Contains("An observation, not a request from your manager", model.Requests[2].ToJsonString(), StringComparison.Ordinal);
+        Assert.Empty(Writes(transport));
+    }
+
+    [Fact]
+    public async Task A_follow_up_note_that_was_not_sent_is_tried_again_and_only_then()
+    {
+        using var state = new TempState();
+        var clock = new ManualClock(DateTimeOffset.UtcNow);
+        var (orchestrator, transport, _) = Create(state, new OrchestratorOptions { Clock = clock }, writes: 403, PlanAndAsk());
+        await Handle(orchestrator, Manager("Find out from Rafa whether the launch can move to Friday.", "m-1"));
+
+        Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel)); // refused: not sent
+        Assert.Single(Writes(transport));
+        Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel)); // released for a minute later, not now
+        Assert.Single(Writes(transport));
+        clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(0, await orchestrator.FollowUpAsync(Token, Cancel)); // due again: tried again (and refused again)
+        Assert.Equal(2, Writes(transport).Count());
+    }
+
+    private sealed class ManualClock(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
     }
 }

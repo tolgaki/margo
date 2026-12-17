@@ -111,9 +111,15 @@ and `cancelled`. Keep results short and link to sources rather than copying them
 
 When someone answers, the `await_reply` sub-task becomes `done` with a reference to the message:
 
+Only a sub-task in state `waiting` is matched or followed up: mark it `waiting` once the ask has
+actually gone out, never while the message is still a draft. A message recorded once is not
+recorded again (`replayed` is true).
+
 - **Margo Cloud** matches each message people send her to the sub-tasks waiting on that sender (by
   directory ID, or by the conversation for a person with no ID) and records it before anything else.
-  She then gets the reply with the request, as data, to continue the work.
+  She then gets the reply with the request, as data, to continue the work. Record each person's
+  directory `id` there: a Teams one-to-one chat's conversation is not the chat ID Work IQ shows, and
+  hosted mail carries no verified sender address, so the ID is what reliably matches.
 - **Desktop:** look for the answer (`follow-through.md`, step 2) and record it:
   `request_state.py reply --input reply.json` with `sender_id` or `sender_address` or
   `conversation`, `message_ref`, a short `excerpt` and `received_at`.

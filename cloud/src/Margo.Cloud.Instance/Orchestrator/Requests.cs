@@ -85,12 +85,28 @@ internal static class Requests
         var reply = new JsonObject
         {
             ["sender_id"] = string.IsNullOrEmpty(inbound.SenderId) ? null : Cut(inbound.SenderId, 200),
-            ["conversation"] = string.IsNullOrEmpty(inbound.ConversationId) ? null : Cut(inbound.ConversationId, 500),
+            ["conversation"] = Conversation(inbound.ConversationId),
             ["message_ref"] = Cut((inbound.Channel ?? "teams") + ":" + (inbound.ActivityId ?? "unknown"), 500),
             ["excerpt"] = text.Length == 0 ? null : PyText.Prefix(text, ExcerptChars),
             ["received_at"] = now.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
         };
         return (JsonArray)PyNode.Copy(store.Reply(reply)["matched"])!;
+    }
+
+    /// <summary>
+    /// The conversation a reply is matched on, in the form a request records (the chat or channel ID Work IQ shows): a
+    /// Teams channel activity's <c>;messageid=</c> suffix is dropped. A one-to-one chat's activity conversation ID is not
+    /// a Graph chat ID at all, which is why the procedure records each person's directory ID: the ID decides first.
+    /// </summary>
+    internal static string? Conversation(string? conversationId)
+    {
+        if (string.IsNullOrEmpty(conversationId))
+        {
+            return null;
+        }
+
+        var cut = conversationId.IndexOf(";messageid=", StringComparison.OrdinalIgnoreCase);
+        return Cut(cut > 0 ? conversationId[..cut] : conversationId, 500);
     }
 
     /// <summary>The replies past their follow-up time that the manager was not yet told about (<c>request_state.py due</c>).</summary>
@@ -108,11 +124,14 @@ internal static class Requests
         }
     }
 
-    /// <summary>Records that the manager was told about one missing reply (<c>request_state.py remind</c>).</summary>
-    public static void Remind(string account, string stateRoot, string requestId, string taskKey)
+    /// <summary>
+    /// Records that the manager was told about one missing reply (<c>request_state.py remind</c>); with
+    /// <paramref name="nextAt"/>, it falls due again then.
+    /// </summary>
+    public static void Remind(string account, string stateRoot, string requestId, string taskKey, string? nextAt = null)
     {
         using var store = new RequestStore(account, stateRoot);
-        store.Remind(requestId, taskKey);
+        store.Remind(requestId, taskKey, nextAt);
     }
 
     /// <summary>

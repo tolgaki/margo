@@ -1,5 +1,5 @@
 {
- "description": "request_state.py lifecycle: create, update failures in order (revision, unknown keys, states, follow-up and counterpart rules), sub-task changes, added sub-tasks and notes, digest lines, due follow-ups against an explicit clock, remind with a next time, reply matching by id, case-insensitive address and conversation, close as done or cancelled, and the read views.",
+ "description": "request_state.py lifecycle: create, update failures in order (revision, unknown keys, states, follow-up and counterpart rules), sub-task changes, added sub-tasks and notes, digest lines, due follow-ups against an explicit clock, remind with a next time, reply matching (waiting sub-tasks only) by id, case-insensitive address and conversation, replayed replies, close as done or cancelled, and the read views.",
  "steps": [
   {
    "script": "request_state.py",
@@ -280,6 +280,30 @@
   {
    "script": "request_state.py",
    "args": [
+    "due",
+    "--now",
+    "2026-02-01T00:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-lee",
+    "message_ref": "office:early",
+    "received_at": "2026-01-01T12:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
     "update",
     "req_1be6d7a9fbf0951e875513666904b5d0",
     "--revision",
@@ -507,6 +531,22 @@
     "conversation": "conv-dana",
     "message_ref": "office:2",
     "received_at": "2026-01-02T11:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-lee",
+    "message_ref": "office:3",
+    "excerpt": "Roadmap link",
+    "received_at": "2026-01-02T12:00:00Z"
    }
   },
   {

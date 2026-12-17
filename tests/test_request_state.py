@@ -92,6 +92,10 @@ class RequestStateTests(unittest.TestCase):
     def test_reply_follow_up_and_close_across_the_cli(self):
         request = self.call("create", "teams:activity-1", "--input", "-", payload=sample())
         rid = request["id"]
+        # Before the ask went out nothing waits: no reminder, and a message from Dana is not her reply.
+        self.assertEqual(self.call("due", "--now", "2026-01-06T00:00:00Z")["due"], [])
+        self.assertEqual(self.call("reply", "--input", "-", payload={
+            "sender_id": "dana-id", "message_ref": "early", "received_at": "2026-01-01T00:00:00Z"})["matched"], [])
         updated = self.call("update", rid, "--revision", "1", "--input", "-", payload={
             "tasks": [{"key": "context", "state": "done", "result": "https://example.com/thread"},
                       {"key": "ask-dana", "state": "done"},
@@ -120,6 +124,10 @@ class RequestStateTests(unittest.TestCase):
             "sender_id": "lee-id", "conversation": "conv-lee", "message_ref": "m2",
             "received_at": "2026-01-02T00:00:00Z"})["matched"]
         self.assertEqual([item["task_key"] for item in matched], ["lee-reply"])
+        # A redelivered message is a replay: it completes nothing, even a task that started waiting since.
+        self.assertEqual(self.call("reply", "--input", "-", payload={
+            "sender_id": "lee-id", "conversation": "conv-lee", "message_ref": "m2",
+            "received_at": "2026-01-02T00:00:00Z"}), {"matched": [], "message_ref": "m2", "replayed": True})
 
         shown = self.call("show", rid)
         self.assertEqual(shown["ready"], ["report"])
@@ -139,7 +147,7 @@ class RequestStateTests(unittest.TestCase):
         closed = store.close_request(rid, 1, "cancelled", "No longer needed.")
         self.assertEqual({task["state"] for task in closed["tasks"]}, {"cancelled"})
         self.assertEqual(store.reply({"sender_id": "dana-id", "message_ref": "m", "received_at": "2026-01-02T00:00:00Z"}),
-                         {"matched": [], "message_ref": "m"})
+                         {"matched": [], "message_ref": "m", "replayed": False})
 
     def test_accounts_are_isolated(self):
         self.store().create("teams:activity-1", sample())

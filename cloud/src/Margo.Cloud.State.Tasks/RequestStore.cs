@@ -632,7 +632,7 @@ public sealed class RequestStore : IDisposable
 
     private sealed record Waiting(string RequestId, string RequestData, string TaskKey, JsonObject Data);
 
-    /// <summary><c>_waiting()</c>: open await_reply sub-tasks of open requests, oldest request first.</summary>
+    /// <summary><c>_waiting()</c>: await_reply sub-tasks of open requests marked waiting (the ask went out), oldest request first.</summary>
     private List<Waiting> WaitingTasks()
     {
         var rows = Conn.Execute("SELECT r.id AS request_id,r.data AS request_data,t.task_key,t.state,t.data FROM requests r "
@@ -641,7 +641,7 @@ public sealed class RequestStore : IDisposable
         var waiting = new List<Waiting>();
         foreach (var row in rows)
         {
-            if (ClosedTask.Contains(Str(row["state"]), StringComparer.Ordinal))
+            if (Str(row["state"]) != "waiting")
             {
                 continue;
             }
@@ -673,6 +673,13 @@ public sealed class RequestStore : IDisposable
         var received = Stamp(input["received_at"], "received_at");
         return Transaction(() =>
         {
+            var seen = Conn.Execute("SELECT e.data FROM request_events e JOIN requests r ON r.id=e.request_id "
+                                    + "WHERE r.account=? AND e.event='reply' ORDER BY e.seq", Account).FetchAll();
+            if (seen.Any(row => PyNode.AsString(Parse(row["data"])["message_ref"]) == messageRef))
+            {
+                return new JsonObject { ["matched"] = new JsonArray(), ["message_ref"] = messageRef, ["replayed"] = true };
+            }
+
             var matched = new JsonArray();
             foreach (var waiting in WaitingTasks())
             {
@@ -712,7 +719,7 @@ public sealed class RequestStore : IDisposable
                 Event(requestId, "reply", new JsonObject { ["task"] = key, ["message_ref"] = messageRef });
             }
 
-            return new JsonObject { ["matched"] = matched, ["message_ref"] = messageRef };
+            return new JsonObject { ["matched"] = matched, ["message_ref"] = messageRef, ["replayed"] = false };
         });
     }
 
