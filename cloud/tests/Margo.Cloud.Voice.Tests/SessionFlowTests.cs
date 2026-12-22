@@ -41,7 +41,9 @@ public sealed class SessionFlowTests
         var update = await connection.NextSentAsync();
         Assert.Equal("session.update", PyNode.AsString(update["type"]));
         var instructions = PyNode.AsString(update["session"]!["instructions"])!;
-        Assert.EndsWith("\n\n" + VoiceSession.Addendum, instructions, StringComparison.Ordinal);
+        // The voice note, then the manager's open requests: none recorded yet, so the store was not created for it.
+        Assert.EndsWith("\n\n" + VoiceSession.Addendum + "\n\n" + VoiceService.RequestsAddendum + "\nNo open requests.\n", instructions,
+                        StringComparison.Ordinal);
         Assert.StartsWith(new Margo.Cloud.Engine.SkillLibrary(Fixtures.Root).Persona(), instructions, StringComparison.Ordinal);
         var tools = ((JsonArray)update["session"]!["tools"]!).Select(tool => PyNode.AsString(tool!["name"])).ToList();
         Assert.Contains("margo-state", tools);

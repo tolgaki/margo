@@ -1,7 +1,8 @@
 # Margo.Cloud.State.Tasks: porting notes
 
 Ports `skills/chief-of-staff/scripts/task_runs.py` (durable bounded task progress over the work ledger, the coverage
-journal and receipts) and `task_state.py` (its CLI, every subcommand). Reference behavior is CPython 3.13, as for
+journal and receipts) and `task_state.py` (its CLI, every subcommand), and `request_state.py` (requests with sub-tasks,
+see below). Reference behavior is CPython 3.13, as for
 `Margo.Cloud.State.Core`; `tools/state_parity.py` judges the CLI and the library byte for byte
 (`cloud/contracts/state/tasks/`). The project builds on `Margo.Cloud.State.Work` (`Ledger`, `WorkLedger.Digest`,
 `WorkLedger.Human`) and `Margo.Cloud.State.Proactive` (`ProactiveState.Initialize`, `CoverageStart`, `CoverageFinish`)
@@ -116,6 +117,19 @@ journeys (the task calls they make are covered here).
   one, `PosixNative.Read(fd, buffer)`, would let this drop the `FileStream`). It should move to `PyIO` (memory_state.py
   reads its inputs the same way). Evidence: `tasks/input_files.json`, `TaskStoreTests.Input_files_are_read_like_a_text_wrapper`,
   `Input_chunks_follow_the_bytes_per_character_of_the_previous_chunk`, `Input_files_are_read_no_further_than_python_reads_them`.
+
+## request_state.py (`RequestStore`, `RequestStateScript`)
+
+| Python | C# |
+| --- | --- |
+| `SCHEMA`, `KINDS`, `TASK_STATES`, `CLOSED_TASK`, `CHANNELS`, `CLOSE_STATES`, `LIST_STATES`, `MAX_TASKS`, `MAX_NOTES` | `RequestStore.Schema`, `Kinds`, `TaskStates`, `ClosedTask`, `Channels`, `CloseStates`, `ListStates`, `MaxTasks`, `MaxNotes` (byte-identical schema text) |
+| `plan(value)`, `request_identity(account, key)` | `RequestStore.Plan`, `RequestStore.RequestIdentity` (`req_` + `WorkLedger.Digest([account, key])[:32]`) |
+| `RequestStore(account, root, read_only=False)` and its methods `create`, `update`, `reply`, `due`, `remind`, `close`, `list`, `show`, `digest` | `RequestStore` (`IDisposable`), same names in PascalCase (`close` is `CloseRequest`), same validation order and messages |
+| `main(argv)` | `RequestStateScript.Run` (auto-discovered by the state CLI); `--input` files through `TaskStateScript.ReadFileText` |
+
+Scenarios: `cloud/contracts/state/requests/` (`cli_and_errors`, `validation`, `lifecycle`). The orchestrator calls the
+store in process (`Margo.Cloud.Instance/Orchestrator/Requests.cs`) for reply matching, follow-ups and the digest;
+the model reaches it only through `margo-state`.
 
 ## Not ported
 

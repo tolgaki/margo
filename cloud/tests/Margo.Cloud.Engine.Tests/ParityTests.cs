@@ -370,11 +370,11 @@ public sealed partial class ParityTests
         var python = Programs.AskPython(request);
         foreach (var mode in modes)
         {
-            Assert.Equal(Fixtures.Dumps(python["function_tools"]![mode]), Fixtures.Dumps(EngineTools.FunctionTools(mode)));
+            Assert.Equal(Fixtures.Dumps(python["function_tools"]![mode]), Fixtures.WithoutRequests(Fixtures.Dumps(EngineTools.FunctionTools(mode))));
         }
 
         // The write reason is reworded on purpose (PORTING.md): compared after the same edit.
-        Assert.Equal(Fixtures.Reworded(PyNode.AsString(python["summary"])!), NotHosted.Summary());
+        Assert.Equal(Fixtures.Reworded(PyNode.AsString(python["summary"])!), Fixtures.WithoutRequests(NotHosted.Summary()));
         var notHosted = new JsonObject
         {
             ["programs"] = Dict(NotHosted.Programs),
@@ -396,9 +396,9 @@ public sealed partial class ParityTests
             var spec = request["instructions"]![i]!;
             var now = DateTimeOffset.Parse(PyNode.AsString(spec["now"])!, System.Globalization.CultureInfo.InvariantCulture);
             var moved = Fixtures.MovedTime(PyNode.AsString(instructions[i])!);
-            Assert.Equal(moved, EngineTools.LoadInstructions(root, PyNode.AsString(spec["timezone"])!, now));
+            Assert.Equal(moved, Fixtures.WithoutRequests(EngineTools.LoadInstructions(root, PyNode.AsString(spec["timezone"])!, now)));
             // Everything but the last line is the same whatever the time is.
-            Assert.StartsWith(EngineTools.StableInstructions(root, PyNode.AsString(spec["timezone"])!), moved, StringComparison.Ordinal);
+            Assert.StartsWith(Fixtures.WithoutRequests(EngineTools.StableInstructions(root, PyNode.AsString(spec["timezone"])!)), moved, StringComparison.Ordinal);
         }
 
         var clips = (JsonArray)python["clip"]!;

@@ -22,6 +22,10 @@
     <!-- Tokens (router and voice page sign-in checks) -->
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.23.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+    <!-- Security pin: Microsoft.Bcl.Cryptography 10.0.2 arrives transitively and has a high-severity advisory
+         (GHSA-jhxf-6qff-p2jg, NU1903). Margo.Cloud.Host and the Router and Voice tests reference it directly so the
+         patched version wins. Remove once the packages that bring it in move past it. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <!-- State -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
     <!-- Tests -->

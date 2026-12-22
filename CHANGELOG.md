@@ -6,6 +6,13 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 
 ### Margo Cloud (new)
 
+- **Requests with sub-tasks, from Teams, email and voice.** Ask Margo for something that takes several steps or
+  other people and she records a plan of sub-tasks (`request_state.py`, new, with a byte-compatible C# port and parity
+  scenarios), does the research, and keeps track of who she is waiting on. An email from the manager now starts a
+  request run that plans and answers by email, with any message to others drafted for the go-ahead in Teams. A reply
+  from someone she is waiting on is recorded and carries the request on, instead of only queuing; an overdue reply
+  reaches the manager in one note after a listening pass. Open requests are in her context in the one-to-one chat and
+  in voice, not in rooms. Only the one-to-one chat lets her message others, as before.
 - **Margo Cloud, in C# on .NET 10** (`cloud/`), self-hosted for Agent 365 with one container per hired Margo. Its
   state commands stay byte-compatible with the desktop helpers, judged by `tools/state_parity.py`. A preview, not for
   production: only provisioning, the router-to-instance path, delegated mail and calendar reads and a Teams reply

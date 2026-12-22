@@ -31,6 +31,7 @@
     <PackageReference Include="Azure.Identity" />
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" /> <!-- security pin, see Directory.Packages.props -->
   </ItemGroup>
 
   <!-- The contract probes run arbitrary SQL and write files: they must never ship. A Release build or publish that

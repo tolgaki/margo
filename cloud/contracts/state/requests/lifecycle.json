@@ -1,0 +1,752 @@
+{
+ "description": "request_state.py lifecycle: create, update failures in order (revision, unknown keys, states, follow-up and counterpart rules), sub-task changes, added sub-tasks and notes, digest lines, due follow-ups against an explicit clock, remind with a next time, reply matching (waiting sub-tasks only) by id, case-insensitive address and conversation, replayed replies, close as done or cancelled, and the read views.",
+ "steps": [
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "teams:activity-1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "title": "Q3 budget summary",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "teams",
+     "ref": "teams:activity-1"
+    },
+    "tasks": [
+     {
+      "key": "find-context",
+      "title": "Find the Q3 thread",
+      "kind": "research"
+     },
+     {
+      "key": "ask-dana",
+      "title": "Ask Dana for the Q3 numbers",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id"
+      }
+     },
+     {
+      "key": "dana-reply",
+      "title": "Dana's Q3 numbers",
+      "kind": "await_reply",
+      "depends_on": [
+       "ask-dana"
+      ],
+      "counterpart": {
+       "name": "Dana Example",
+       "id": "dana-object-id",
+       "address": "Dana@Example.com"
+      },
+      "follow_up_at": "2026-01-05T09:00:00-08:00",
+      "note": "Dana prefers chat."
+     },
+     {
+      "key": "lee-reply",
+      "title": "Lee's roadmap",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Lee Example"
+      }
+     },
+     {
+      "key": "report",
+      "title": "Summarize for the manager",
+      "kind": "report",
+      "depends_on": [
+       "dana-reply",
+       "lee-reply"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "digest"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "2",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "note": "x"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {}
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "nope"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "find-context",
+      "state": "finished"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "find-context"
+     },
+     {
+      "key": "find-context"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "find-context",
+      "follow_up_at": null
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "dana-reply",
+      "counterpart": null
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "find-context",
+      "colour": "red"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "add_tasks": [
+     {
+      "key": "report",
+      "title": "t",
+      "kind": "other"
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "tasks": "all"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_unknown",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "note": "x"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "due",
+    "--now",
+    "2026-02-01T00:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-lee",
+    "message_ref": "office:early",
+    "received_at": "2026-01-01T12:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "tasks": [
+     {
+      "key": "find-context",
+      "state": "done",
+      "result": "Thread found: https://example.com/thread"
+     },
+     {
+      "key": "ask-dana",
+      "state": "done",
+      "conversation": "conv-dana",
+      "result": "Asked in chat"
+     },
+     {
+      "key": "dana-reply",
+      "state": "waiting",
+      "conversation": "conv-dana"
+     },
+     {
+      "key": "lee-reply",
+      "state": "waiting",
+      "conversation": "conv-lee"
+     }
+    ],
+    "add_tasks": [
+     {
+      "key": "lee-ask",
+      "title": "Ask Lee",
+      "kind": "message",
+      "depends_on": [
+       "find-context"
+      ]
+     }
+    ],
+    "note": "Dana is out on Friday."
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "digest",
+    "--limit",
+    "5"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "due",
+    "--now",
+    "2026-01-04T00:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "due",
+    "--now",
+    "2026-01-06T00:00:00+01:00"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "remind",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "nope"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "remind",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "report"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "remind",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "dana-reply",
+    "--next",
+    "later"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "remind",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "dana-reply",
+    "--next",
+    "2026-01-08T17:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "due",
+    "--now",
+    "2026-01-06T00:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "due",
+    "--now",
+    "2026-01-09T00:00:00Z"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "message_ref": "office:1",
+    "received_at": "2026-01-02T10:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "sender_id": "x",
+    "received_at": "2026-01-02T10:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "sender_id": "x",
+    "message_ref": "m",
+    "received_at": "now"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "sender_id": "x",
+    "message_ref": "m",
+    "received_at": "2026-01-02T10:00:00Z",
+    "body": "x"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "someone-else",
+    "message_ref": "office:0",
+    "received_at": "2026-01-02T10:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_address": "dana@example.COM",
+    "message_ref": "office:1",
+    "excerpt": "Numbers are in the sheet.",
+    "received_at": "2026-01-02T10:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-dana",
+    "message_ref": "office:2",
+    "received_at": "2026-01-02T11:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-lee",
+    "message_ref": "office:3",
+    "excerpt": "Roadmap link",
+    "received_at": "2026-01-02T12:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "reply",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "sender_id": "lee-object-id",
+    "conversation": "conv-lee",
+    "message_ref": "office:3",
+    "excerpt": "Roadmap link",
+    "received_at": "2026-01-02T12:00:00Z"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "digest"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "close",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "1",
+    "--state",
+    "done",
+    "--summary",
+    "s"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "close",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "5",
+    "--state",
+    "archived",
+    "--summary",
+    "s"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "close",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "5",
+    "--state",
+    "done",
+    "--summary",
+    " "
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "create",
+    "email:message-2",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 0,
+   "stdin": {
+    "title": "Offsite venue",
+    "goal": "Collect the Q3 numbers from Dana, then summarize them.",
+    "origin": {
+     "channel": "email",
+     "ref": "mail:message-2"
+    },
+    "tasks": [
+     {
+      "key": "venues",
+      "title": "List venues",
+      "kind": "research"
+     },
+     {
+      "key": "ask-ops",
+      "title": "Ops availability",
+      "kind": "await_reply",
+      "counterpart": {
+       "name": "Ops Team",
+       "address": "ops@example.com"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "list"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "close",
+    "req_d08c44b1af245c5841d248fec4a70c16",
+    "--revision",
+    "1",
+    "--state",
+    "cancelled",
+    "--summary",
+    "Manager dropped it."
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "remind",
+    "req_d08c44b1af245c5841d248fec4a70c16",
+    "ask-ops"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "update",
+    "req_d08c44b1af245c5841d248fec4a70c16",
+    "--revision",
+    "2",
+    "--input",
+    "-"
+   ],
+   "expect_exit": 2,
+   "stdin": {
+    "note": "x"
+   }
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "show",
+    "req_1be6d7a9fbf0951e875513666904b5d0"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "show",
+    "req_missing"
+   ],
+   "expect_exit": 2
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "list",
+    "--state",
+    "cancelled"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "list",
+    "--state",
+    "all"
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "close",
+    "req_1be6d7a9fbf0951e875513666904b5d0",
+    "--revision",
+    "5",
+    "--state",
+    "done",
+    "--summary",
+    "Sent the summary to the manager."
+   ],
+   "expect_exit": 0
+  },
+  {
+   "script": "request_state.py",
+   "args": [
+    "digest"
+   ],
+   "expect_exit": 0
+  }
+ ]
+}

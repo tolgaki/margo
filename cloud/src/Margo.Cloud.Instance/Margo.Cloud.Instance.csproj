@@ -22,6 +22,7 @@
     <ProjectReference Include="../Margo.Cloud.Voice/Margo.Cloud.Voice.csproj" />
     <ProjectReference Include="../Margo.Cloud.State.Core/Margo.Cloud.State.Core.csproj" />
     <ProjectReference Include="../Margo.Cloud.State.Work/Margo.Cloud.State.Work.csproj" />
+    <ProjectReference Include="../Margo.Cloud.State.Tasks/Margo.Cloud.State.Tasks.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

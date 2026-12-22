@@ -63,7 +63,8 @@ EXPECTED_FEATURE_IDS = [
     "memory-export", "memory-canvas", "task-progress", "task-recovery", "dream",
     "cloud-approval-cards", "cloud-manager-channel", "cloud-backchannel", "cloud-room-listening",
     "cloud-group-answers", "cloud-documents", "cloud-voice", "office-documents", "plugin-install",
-    "people-org", "sharepoint", "page-publishing", "copilot-agents",
+    "people-org", "sharepoint", "page-publishing", "copilot-agents", "delegated-requests",
+    "cloud-requests",
 ]
 
 AVAILABILITY_VALUES = {"implemented", "optional", "limited", "planned"}
@@ -85,6 +86,7 @@ DYNAMIC_CLI_MODULES = {
     "skills/chief-of-staff/scripts/proactive_state.py": "parser",
     "skills/chief-of-staff/scripts/memory_state.py": "parser",
     "skills/chief-of-staff/scripts/task_state.py": "parser",
+    "skills/chief-of-staff/scripts/request_state.py": "parser",
     "skills/chief-of-staff/scripts/memory_encoder.py": "build_parser",
 }
 # Scripts that build their subcommands inline in main() with literal string names only;

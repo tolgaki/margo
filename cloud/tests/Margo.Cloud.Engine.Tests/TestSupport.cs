@@ -60,6 +60,15 @@ internal static class Fixtures
     /// Python wording sent the manager looking for an approval card that does not exist).</summary>
     public static string Reworded(string python) => python.Replace(NotHosted.PythonWriteReason, NotHosted.WriteReason, StringComparison.Ordinal);
 
+    /// <summary>
+    /// Hosted text or JSON without what <c>request_state.py</c> added (deliberate deviation, PORTING.md): the recorded
+    /// Python answers predate that script, so the C# side is compared with its entries taken out, and the tests that
+    /// added them check them directly.
+    /// </summary>
+    public static string WithoutRequests(string hosted) => hosted
+        .Replace("\"request_state.py\", ", "", StringComparison.Ordinal)
+        .Replace("- `request_state.py init`: the hosting service initialises private state.\n", "", StringComparison.Ordinal);
+
     private static string FindRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)

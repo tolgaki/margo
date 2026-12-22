@@ -123,6 +123,17 @@ both off); listening also needs her container kept running (`MARGO_INSTANCE_MIN_
 a daily cap and one run per conversation every ten minutes. Both counts are kept in the running
 container's memory and start again when it restarts, which happens often when it may scale to zero. Desktop Margo has no exception.
 
+**Margo Cloud: requests.** A request the manager makes is kept as a plan of sub-tasks (`request_state.py`), which is
+a record, never an approval. Three runs work on it without the manager in the turn, all unattended (no write tools,
+only the manager channel): an **emailed request** from the manager plans, researches and answers them by email,
+reading with Margo's own token and, in `delegation` mode, the manager's mail and calendar, since what it finds goes
+to the manager alone; a **reply continuation**, started when someone the request waits on writes to her, reads only
+with her own access, like an observation run, and never answers that person; and the **follow-up pass** after each
+listening pass sends the manager one fixed note about overdue replies and nudges nobody. A message to anyone else
+from these runs is only drafted and waits for the manager's go-ahead in the one-to-one chat. The first two count toward
+the daily cap; the follow-up pass runs no model. The open requests are added to the manager's one-to-one chat and voice
+sessions, never to a room.
+
 ### Margo Cloud: what needs a card, and who sees it
 
 This table is the one statement of what Margo Cloud does with and without an approval card, and who can see
