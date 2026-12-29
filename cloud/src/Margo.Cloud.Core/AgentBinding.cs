@@ -3,7 +3,7 @@ namespace Margo.Cloud.Core;
 /// <summary>
 /// Who one agent works for, as the packaged core needs it: whose private state it opens, who approves its actions, and
 /// whose Microsoft 365 data a principal's Work IQ token must belong to. No Python equivalent: the seam that lets a
-/// host other than Margo Cloud (one with its own accounts, such as Alex) reuse the guard, the approvals and the reply
+/// host other than Margo Cloud (one with its own accounts, such as Ari) reuse the guard, the approvals and the reply
 /// policy without an Agent 365 instance.
 /// </summary>
 /// <remarks>
@@ -54,7 +54,7 @@ public interface IAgentBinding
 /// copy.</remarks>
 public sealed record AccountBinding : IAgentBinding
 {
-    /// <param name="account">The private-state account key, chosen by the host (for example <c>alex:</c> and the
+    /// <param name="account">The private-state account key, chosen by the host (for example <c>ari:</c> and the
     /// account ID).</param>
     /// <param name="approverId">The account ID of the person the agent works for, from a verified token.</param>
     /// <param name="agentUserId">The agent's own sender ID.</param>

@@ -73,7 +73,7 @@ public sealed record ApprovalCard(string ActionId, long Revision, string ActionH
 /// <c>request_approval</c> for one manager turn: checks a proposed action and queues its card. The card goes out with
 /// the turn's reply; nothing runs until the manager approves it on the card.
 /// </summary>
-/// <remarks>Public so that a host with its own card surface (Alex's app) can pass it to <c>Engine.RunAsync</c> and show
+/// <remarks>Public so that a host with its own card surface (Ari's app) can pass it to <c>Engine.RunAsync</c> and show
 /// <see cref="Cards"/> its own way; the decision then goes through <see cref="CardDecisions.DecideAsync"/>.</remarks>
 public sealed class TurnApprovals(IAgentBinding binding, string stateRoot, WorkIQGuard guard) : IApprovalRequests
 {

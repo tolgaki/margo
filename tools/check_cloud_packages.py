@@ -5,7 +5,7 @@ Standard library only; reads the .nupkg files in one folder (what `dotnet pack -
 
     python3 tools/check_cloud_packages.py DIR
 
-It checks what a consumer such as Alex actually restores, from each package's .nuspec:
+It checks what a consumer such as Ari actually restores, from each package's .nuspec:
 
 - exactly the expected packages were packed, each once and at one version;
 - every Margo.Cloud dependency is one of those packages, at that same version (a project reference to a project that

@@ -104,7 +104,7 @@ need them.
 
 ## Packages for other hosts
 
-The host-neutral core is published as NuGet packages, so another host (Alex) reuses Margo's engine, guard, approvals
+The host-neutral core is published as NuGet packages, so another host (Ari) reuses Margo's engine, guard, approvals
 and voice without Agent 365, Entra sign-in, Teams hosting or one container per manager: `Margo.Cloud.Core`,
 `Margo.Cloud.WorkIQ`, `Margo.Cloud.Guard`, `Margo.Cloud.Engine`, `Margo.Cloud.Orchestrator`, `Margo.Cloud.Voice`,
 `Margo.Cloud.State.Core` and `Margo.Cloud.State.Work`, plus `Margo.Cloud.Orchestrator.Azure` (`AzureBlobLeaseStore`, the

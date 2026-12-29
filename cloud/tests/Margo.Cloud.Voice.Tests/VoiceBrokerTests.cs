@@ -9,7 +9,7 @@ namespace Margo.Cloud.Voice.Tests;
 /// </summary>
 public sealed class VoiceBrokerTests
 {
-    private const string Refusal = "Your sign-in can't be used to talk to Alex.";
+    private const string Refusal = "Your sign-in can't be used to talk to Ari.";
 
     private static VoiceCall Call(List<string> dispatched) => new(
         "Fictional host instructions.",

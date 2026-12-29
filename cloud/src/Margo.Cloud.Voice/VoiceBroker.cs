@@ -47,7 +47,7 @@ public sealed record VoiceBrokerOptions
 
 /// <summary>
 /// The voice broker, independent of who signs the caller in: one WebSocket from a caller (Margo's browser page, or a
-/// native app such as Alex's) bridged to one Azure Voice Live session.
+/// native app such as Ari's) bridged to one Azure Voice Live session.
 /// </summary>
 /// <remarks>
 /// <para>The protocol is Margo's voice page protocol: the caller's first text message is
