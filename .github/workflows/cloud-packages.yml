@@ -1,7 +1,7 @@
 name: Margo Cloud packages
 
 # Publishes Margo Cloud's host-neutral core (Core, WorkIQ, Guard, Engine, Orchestrator, Voice, State.Core,
-# State.Work, and Orchestrator.Azure for the blob state lease) to this repository's GitHub Packages NuGet feed, for hosts other than Margo Cloud (Alex), plus
+# State.Work, and Orchestrator.Azure for the blob state lease) to this repository's GitHub Packages NuGet feed, for hosts other than Margo Cloud (Ari), plus
 # Margo.Cloud.Hosting and Margo.Cloud.Auth, packaged separately for Agent 365 tenant registration only.
 # Only a tag publishes: cloud-packages-v1.2.3 publishes version 1.2.3. No core package may reach Margo's hosting
 # projects (cloud/tests/Margo.Cloud.Packaging.Tests holds that line).

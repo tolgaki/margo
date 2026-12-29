@@ -17,7 +17,7 @@
 
   <!-- Packages. Only the host-neutral core is packaged (each sets IsPackable): Core, WorkIQ, Guard, Engine, Orchestrator,
        Voice, State.Core, State.Work and Orchestrator.Azure, published to GitHub Packages by .github/workflows/cloud-packages.yml for hosts
-       other than Margo Cloud (Alex). Hosting and Auth are packaged separately, for Agent 365 tenant registration only,
+       other than Margo Cloud (Ari). Hosting and Auth are packaged separately, for Agent 365 tenant registration only,
        and no core package may reference them. Margo's other hosting projects (Instance, Engine.AzureOpenAI, Router,
        Provisioner, Host, the state CLI and probes) are never packaged. The version is set at pack time
        (-p:Version=...); the default marks a local build. -->

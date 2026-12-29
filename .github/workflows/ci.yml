@@ -347,7 +347,7 @@ jobs:
           if find "$RUNNER_TEMP/publish" -iname '*Probes*' | grep .; then echo 'contract probes in a Release publish' >&2; exit 1; fi
           test -f "$RUNNER_TEMP/publish/Host/margo-state.dll"
           test -f "$RUNNER_TEMP/publish/Provisioner/instance.json"
-      # The packages Alex references (.github/workflows/cloud-packages.yml publishes them on a tag) must keep packing.
+      # The packages Ari references (.github/workflows/cloud-packages.yml publishes them on a tag) must keep packing.
       - name: The host-neutral core packs
         working-directory: cloud
         run: |

@@ -3,7 +3,7 @@
   <!-- Margo Cloud's own hosting model: one Agent 365 instance container per manager, the router's route table, the
        provisioner's messages and plans, and the Teams activity facts. Moved out of Margo.Cloud.Core so the packaged
        core carries none of it. The namespace stays Margo.Cloud.Core, so no caller changed. Packaged separately from the core, for
-       Agent 365 tenant registration (Alex), never referenced by a core package. -->
+       Agent 365 tenant registration (Ari), never referenced by a core package. -->
   <PropertyGroup>
     <RootNamespace>Margo.Cloud.Core</RootNamespace>
     <IsPackable>true</IsPackable>

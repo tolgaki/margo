@@ -17,7 +17,7 @@ public sealed class AccountBindingTests
          "jsonBody": "{\"message\": {\"subject\": \"Fictional\", \"toRecipients\": [{\"emailAddress\": {\"address\": \"dana@example.com\"}}]}}"}}
         """);
 
-    private static readonly AccountBinding Account = new("alex:account-1", "account-1", "alex-user-1", "principal-1");
+    private static readonly AccountBinding Account = new("ari:account-1", "account-1", "ari-user-1", "principal-1");
 
     private readonly FakeTokens _tokens = new(token: subject => subject + "-token");
     private readonly FakeTransport _transport = new("""{"statusCode": 202}""");
@@ -56,7 +56,7 @@ public sealed class AccountBindingTests
     {
         using var desk = ApprovalDesk.Open(Account);
         var (actionId, attemptId) = desk.Started(SendMail, actor: Account.ApprovalActor);
-        var reconnected = new AccountBinding("alex:account-1", "account-1", "alex-user-1", "principal-2");
+        var reconnected = new AccountBinding("ari:account-1", "account-1", "ari-user-1", "principal-2");
         var guard = new WorkIQGuard(reconnected, _tokens, _transport, new LedgerClaimJournal(desk.Ledger), principalAccess: PrincipalAccessModes.Delegation);
         var arguments = PyNode.CopyObject((JsonObject)SendMail["arguments"]!);
         arguments["on_data_of"] = "principal";
@@ -72,7 +72,7 @@ public sealed class AccountBindingTests
     [Fact]
     public void A_binding_without_a_Work_IQ_principal_gets_no_Work_IQ_guard()
     {
-        var unconnected = new AccountBinding("alex:account-1", "account-1", "alex-user-1");
+        var unconnected = new AccountBinding("ari:account-1", "account-1", "ari-user-1");
         Assert.Throws<GuardConfigException>(() => new WorkIQGuard(unconnected, _tokens, _transport));
     }
 }
