@@ -291,7 +291,7 @@ jobs:
       # Pinned to a commit, not a tag: this step runs under the file-level
       # `contents: write` and publishes the artifacts that SHA256SUMS.txt
       # describes. A moved tag would replace that code with no change here.
-      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: dist/*
           generate_release_notes: true
