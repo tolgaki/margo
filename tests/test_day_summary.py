@@ -80,7 +80,11 @@ class DaySummaryTests(unittest.TestCase):
         for theme in record["themes"]:
             self.assertIn(theme["status"], THEME_STATUSES)
             for change in theme["changes"]:
-                self.assertTrue(change["from"] and change["to"] and change["link"])
+                for side in ("from", "from_date", "from_link", "to", "date", "link"):
+                    self.assertTrue(change[side], side)
+        for source in ("mail", "meetings", "chats"):
+            for gap in record["sources"][source]["gaps"]:
+                self.assertLess(gap["start"], gap["end"])
         documented = set(re.findall(r"(?m)^\| `([a-z]+)` \|", PROCEDURE))
         self.assertEqual(documented, THEME_STATUSES)
 
@@ -101,6 +105,8 @@ class DaySummaryTests(unittest.TestCase):
     def test_documented_coverage_command_is_accepted(self):
         started = self.run_state("coverage-start", "--json", json.dumps(documented_command("coverage-start")))
         self.assertEqual(started["status"], "running")
+        friday_to_monday = 3 * 24 * 3600
+        self.assertGreater(documented_command("coverage-start")["cadence_seconds"], friday_to_monday)
         sweep = dict(documented_command("coverage-start"), scope={"folder": "inbox"})
         other = self.run_state("coverage-start", "--json", json.dumps(sweep))
         self.assertNotEqual(started["source_key"], other["source_key"])

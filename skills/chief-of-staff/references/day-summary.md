@@ -25,9 +25,10 @@ query.
 - **On request:** the local day the user named, midnight to midnight, or midnight to now for today.
 - **Scheduled:** from where the last record's reading ended (`covered_through`, per source, step 2)
   to the start of this run. That is how evening messages, and a weekend, reach the next summary
-  instead of falling between two days. With no record, start at local midnight.
-- **Never reach back more than 4 days to fill a gap.** If a source has been unread for longer, start
-  4 days back and say which days were not read. Without a limit, one broken source makes every later
+  instead of falling between two days. With no record, start at local midnight. Any `gaps` the record
+  lists are read as well, as their own intervals (step 3).
+- **Never reach back more than 4 days to fill a gap.** If a source or a gap has been unread for longer, drop
+  the part older than 4 days and say which time was not read. Without a limit, one broken source makes every later
   run larger until none of them finishes.
 
 ## 2. Load the context first
@@ -46,7 +47,10 @@ Days are compared with the **stored records of earlier summaries**, not with the
    The date in the ID is the day it describes; a later correction ends in `-r2`, `-r3` and so on, and
    the highest one for a date is the record for that date. Order by that date, not by creation time.
    If 200 rows do not reach back 21 days, raise the limit (the maximum is 1000).
-3. Read the newest record in full. Its theme list already carries every theme that moved in the last
+3. **Use only records dated before the day being summarized**, for the baseline and for every comparison.
+   A later record would report changes backwards and copy the future into an earlier day. If none
+   qualifies, follow "No record yet" below.
+   Read the newest qualifying record in full. Its theme list already carries every theme that moved in the last
    21 days, so it is the whole running context. Also read the records nearest to 5 working days and
    15 working days earlier, for the longer comparison.
 4. Use the work ledger only to recognise confirmed obligations and outcomes by name. Do not rewrite it.
@@ -82,6 +86,12 @@ collection; recheck the live schema when a call is refused):
 Budget for one day: 10 mail pages, 3 calendar pages, 40 chat calls, 30 channel calls, 10 meeting
 records, 3 `workiq-ask`. Batched paths count as one call. Running out is a **partial** source, named
 with the time it reached; it is never silently "the day".
+
+**Resume the unread part; do not start over.** Reads run newest first, so a source that ran out of
+budget is missing its *oldest* part. Store that part as a gap, from the window's start to the oldest
+item read. (The calendar read runs oldest first, so its gap is the later part.) The next run reads gaps first, oldest first, with their original bounds and up to half of
+the source's budget, then the new window. Restarting from the newest item every evening would spend
+the budget on the same pages and never reach the rest.
 
 ### Mail, received and sent
 
@@ -132,8 +142,10 @@ its content from the title. Declined and cancelled meetings are counted, not sum
   the page is that recent, more may exist: follow the next link if it is accepted, otherwise the
   chat list is partial.
 - Work IQ returns **at most 10 messages per call** whatever `$top` says. Continue with
-  `createdDateTime lt {oldest read}` until a message is older than the window's start. Batch the
-  chats, several paths per call.
+  `createdDateTime lt {oldest read + 1 millisecond}`, dropping repeated IDs, until a message is older
+  than the window's start. `lt` is the only operator here, and without the extra millisecond it skips
+  messages that share the last one's timestamp. If a full page adds nothing new, that chat is partial.
+  Batch the chats, several paths per call.
 - Use `createdDateTime` in both the filter and the sort. Graph ignores a filter on one and a sort on
   the other, and returns everything without an error. `lastModifiedDateTime` also moves when someone
   edits or reacts, which would put an old message in today.
@@ -143,9 +155,11 @@ its content from the title. Declined and cancelled meetings are counted, not sum
 
 List `/me/joinedTeams` and each team's `/teams/{id}/channels`, then read each channel with the
 timestamp walk in `teams-feedback.md` (no `$select`, finished only on an empty page, replies read per
-thread). There is no single feed of all channel messages, so order the channels: those named in
-`preferences.md`, then the last record's `not_read`, then those cited in the last 21 days of records,
-then the rest until the budget ends. Keep posts and replies created inside the window. **Name the
+thread). There is no single feed of all channel messages, so order the channels. **Half of the channel calls go
+to the last record's `not_read`, longest unread first**; the other half to the channels named in
+`preferences.md`, then those cited in the last 21 days of records, then the rest. Calls one half does
+not need go to the other. Without the split, a long preferred list would use the whole budget every
+evening and the others would never be read. Keep posts and replies created inside the window. **Name the
 channels that were not read**, and store them in `not_read` with the time they are unread from; they
 are read from there next time, so a large set of teams is covered in turn instead of always losing
 the same channels. A tenant may refuse `/teams` altogether; that is blocked, not quiet.
@@ -157,8 +171,12 @@ record it with the commands in `state-operations.md`, under a scope of its own, 
 checkpoint with the sweeps' change tracking:
 
 ```bash
-python3 scripts/proactive_state.py coverage-start --json '{"family":"mail","scope":{"view":"day-summary"},"window":{"start":"2026-09-03T16:30:00Z","end":"2026-09-04T01:30:00Z"},"run_id":"day-summary-2026-09-03","capability":"messages.list","query_version":"1","kind":"enumeration"}'
+python3 scripts/proactive_state.py coverage-start --json '{"family":"mail","scope":{"view":"day-summary"},"window":{"start":"2026-09-03T16:30:00Z","end":"2026-09-04T01:30:00Z"},"run_id":"day-summary-2026-09-03","capability":"messages.list","query_version":"1","kind":"enumeration","cadence_seconds":273600}'
 ```
+
+The cadence is 76 hours: the schedule's longest normal pause, Friday to Monday evening, plus four
+hours. Without one the health report can never call the source fresh. Finish a source as complete only
+when no gap remains; otherwise as partial.
 
 Do this for mail, calendar and chats. Channels stay in the day record only: one that did not fit today's
 budget is expected, and recording it as a failed source every evening would bury the real failures in
@@ -197,7 +215,7 @@ Compare each theme with its stored state and give it one status:
 | `closed` | The source says it is finished or dropped |
 
 - **A change needs two citations**: the earlier state with its date and link, and today's with its
-  link. With only today's, write "today: …" and not "changed to". Otherwise an assistant's guess at
+  link. Store both, so a later run can still show where the first position came from. With only today's, write "today: …" and not "changed to". Otherwise an assistant's guess at
   the old position becomes a change that never happened.
 - Say over what span: **since yesterday**, **over the last few days** (up to 5 working days) or **over
   the last few weeks** (up to 21 days). Prefer the longest span that says something new: a date that
@@ -259,9 +277,12 @@ run needs and nothing more: no message bodies, and quotes only where the wording
   "date": "2026-09-03",
   "time_zone": "America/Los_Angeles",
   "sources": {
-    "mail": {"status": "complete", "covered_through": "2026-09-04T01:30:00Z", "read": 41, "set_aside": 18},
-    "meetings": {"status": "complete", "covered_through": "2026-09-04T01:30:00Z", "read": 5, "set_aside": 1},
-    "chats": {"status": "complete", "covered_through": "2026-09-04T01:30:00Z", "read": 9, "set_aside": 0},
+    "mail": {"status": "complete", "covered_through": "2026-09-04T01:30:00Z", "read": 41, "set_aside": 18, "gaps": []},
+    "meetings": {"status": "complete", "covered_through": "2026-09-04T01:30:00Z", "read": 5, "set_aside": 1, "gaps": []},
+    "chats": {
+      "status": "partial", "covered_through": "2026-09-04T01:30:00Z", "read": 9, "set_aside": 0,
+      "gaps": [{"chat_id": "{chat-id}", "start": "2026-09-03T01:30:00Z", "end": "2026-09-03T15:10:00Z"}]
+    },
     "channels": {
       "status": "partial", "covered_through": "2026-09-04T01:30:00Z", "read": 3, "set_aside": 0,
       "not_read": [{"id": "{channel-id}", "name": "Cedar partners", "since": "2026-09-03T16:30:00Z"}]
@@ -279,8 +300,14 @@ run needs and nothing more: no message bodies, and quotes only where the wording
       "first_seen": "2026-08-19",
       "last_active": "2026-09-03",
       "changes": [
-        {"date": "2026-08-27", "from": "10 September", "to": "17 September", "link": "https://example.com/mail/1"},
-        {"date": "2026-09-03", "from": "17 September", "to": "24 September", "link": "https://example.com/meeting/2"}
+        {
+          "from": "10 September", "from_date": "2026-08-19", "from_link": "https://example.com/mail/0",
+          "to": "17 September", "date": "2026-08-27", "link": "https://example.com/mail/1"
+        },
+        {
+          "from": "17 September", "from_date": "2026-08-27", "from_link": "https://example.com/mail/1",
+          "to": "24 September", "date": "2026-09-03", "link": "https://example.com/meeting/2"
+        }
       ],
       "open": ["Who signs off the security review?"],
       "links": ["https://example.com/meeting/2"]
@@ -291,10 +318,11 @@ run needs and nothing more: no message bodies, and quotes only where the wording
 
 - Carry every running theme forward, including the quiet ones, or the next run loses it. Keep its last
   10 `changes`.
-- `covered_through` advances only for a source that was read completely. A partial source keeps the
-  earlier value, so the next run reads that time again; recognise items already reported by their
-  links and do not report them twice. Channels are the exception: `covered_through` is for the channels
-  that were read, and `not_read` holds the others.
+- `covered_through` moves to the window's end once a source has been read at all, and whatever was missed
+  goes in `gaps` (with `chat_id` for one chat; without it, the gap is the whole source). A source that
+  could not be read keeps its earlier `covered_through`. Remove a gap when it has been read; shrink it
+  when it was read in part. For channels, `not_read` holds the gaps.
+- Items found in a gap go under "Late from earlier days".
 - Store it as a standalone output. This routine **does not lease or acknowledge the notification
   queue**: queued items belong to the brief, the wrap-up and the digest, and draining them here would
   hide them from the morning brief.

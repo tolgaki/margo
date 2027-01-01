@@ -15,7 +15,8 @@ trailing offers, nothing is sent, posted, RSVP'd, marked read or changed, and no
 
 Read `references/state-operations.md` first. Load the stored records of earlier day summaries
 before reading today. Then read every meeting, every mail thread (received and sent), every active
-Teams chat and the Teams channels, from where the last record's reading ended to now. Enumerate
+Teams chat and the Teams channels, from where the last record's reading ended to now,
+plus the gaps that record lists. Enumerate
 with `workiq-fetch`; never use search results as a count.
 
 Group everything into at most seven themes, reusing the running theme keys. For each theme say
