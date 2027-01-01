@@ -27,6 +27,8 @@ preserves the caller's identity and commentary voice; drafts still use the user'
 |---|---|---|
 | **Daily brief** | "brief me", "prep me for my day", "what's my day look like" | `daily-brief.md` |
 | **Catch-up / EOD** | "what did I miss", "end of day wrap-up", "what's still open" | `daily-brief.md` § Catch-up |
+| **Day summary** | "summarize my day by theme", "what happened today across meetings, mail and Teams" | `day-summary.md` |
+| **Theme history** | "how has X changed over the last few weeks", "what moved this month" | `day-summary.md` § Theme history |
 | **Week ahead** | "plan my week", "what's my week look like" | `daily-brief.md` § Week ahead |
 | **Inbox triage** | "triage my inbox", "what needs a response", "clear my email" | `triage.md` |
 | **Meeting prep** | "prep me for my 2pm", "who's in this meeting" | `meeting-prep.md` |

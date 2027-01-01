@@ -197,3 +197,4 @@ other content), `approve` (not built yet: Margo Cloud treats it as `none`, so no
 - **When I want it:** {e.g. every weekday 8:00am}
 - **How deep:** {e.g. top 5 priorities + calendar + needs-response only}
 - **Always include / never include:** {…}
+- **Day summary — channels to read first:** {team / channel names, most important first}

@@ -74,10 +74,14 @@ permanent.
 
 - **Request:** following an `@odata.nextLink` that carries `$skiptoken` on a channel's messages.
 - **Response:** *"Query parameter $skip is not permitted. Use $filter instead."*
-- **Recovery:** page by walking `lastModifiedDateTime` forward with the delta function, taking the
+- **Scope:** Microsoft's tool reference (November 2026) lists `$skip` and `$skiptoken` as blocked on
+  `fetch` in general, not only on channels, so expect the same on mail, calendar and chat lists.
+- **Recovery:** on mail and chat messages, move the time filter to the last item read and drop
+  repeated IDs ([`day-summary.md`](../../skills/chief-of-staff/references/day-summary.md)). On a
+  channel, page by walking `lastModifiedDateTime` forward with the delta function, taking the
   maximum value of each page at full precision; never round the cursor
-  ([`teams-feedback.md`](../../skills/chief-of-staff/references/teams-feedback.md)). Elsewhere, follow
-  `@odata.nextLink` with a stated page budget ([`delta.md`](../../skills/chief-of-staff/references/delta.md)).
+  ([`teams-feedback.md`](../../skills/chief-of-staff/references/teams-feedback.md)). Where the
+  link is accepted, follow `@odata.nextLink` with a stated page budget ([`delta.md`](../../skills/chief-of-staff/references/delta.md)).
 
 ## Ten messages per chat read
 

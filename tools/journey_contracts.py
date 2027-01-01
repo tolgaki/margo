@@ -17,7 +17,7 @@ DEFAULT_SOURCES = ROOT / "tests/fixtures/journeys/sources.json"
 DEFAULT_EVALS = ROOT / "evals/scenarios-v1.json"
 FEATURE_IDS = (
     "setup", "account-storage", "personalization", "daily-brief", "catch-up", "end-of-day",
-    "week-ahead", "inbox-triage", "teams-triage", "drafting", "executive-followup",
+    "day-summary", "theme-history", "week-ahead", "inbox-triage", "teams-triage", "drafting", "executive-followup",
     "calendar-scheduling", "calendar-reschedule", "calendar-rsvp", "calendar-hygiene",
     "meeting-prep", "meeting-debrief", "meeting-lifecycle", "one-on-ones", "relationships",
     "document-queue", "file-download", "file-copy", "file-upload", "file-sharing",
@@ -25,7 +25,8 @@ FEATURE_IDS = (
     "capacity", "feedback", "rules", "do-not-learn", "work-products", "artifact-delivery",
     "github-reviews", "ado-work-items", "engage", "teams-feedback", "decision-extraction",
     "decision-answer", "decision-supersession", "decision-digest", "decision-audit",
-    "automation-morning", "automation-eod", "automation-week-ahead", "automation-commitments",
+    "automation-morning", "automation-eod", "automation-day-summary",
+    "automation-week-ahead", "automation-commitments",
     "automation-hourly", "automation-ambient", "source-coverage", "output-delivery", "doctor",
     "action-desk-canvas", "upgrade-migration", "uninstall", "containers", "memory-capture",
     "memory-retrieval", "memory-control", "memory-learning", "memory-trends", "memory-export",

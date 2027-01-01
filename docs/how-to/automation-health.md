@@ -343,7 +343,7 @@ See [schedule setup](../proactive.md), [automation definitions](../../automation
 ## Feature reference
 
 The numbered sections above are the full CLI walkthrough. These are the stable per-feature entry
-points the [feature catalog](../feature-catalog.json) links to. The six scheduled routines share
+points the [feature catalog](../feature-catalog.json) links to. The seven scheduled routines share
 the boundary in [§6](#6-choose-the-schedules-safety-boundary); their tier, cadence and prompt
 come from each `automations/*.md` manifest. Anchors may synthesize; hourly/ambient scans cannot
 call `workiq-ask`. Nothing here replaces the manifest as the source of the exact schedule.
@@ -375,6 +375,19 @@ Nothing sends; drafts may be prepared and held only. Change your mind: review a 
 If something goes
 wrong: the underlying brief routine must not drain the leased batch again — that's a bug to
 report, not a retry to attempt yourself. Implemented, procedure. Since 1.0.0.
+
+### Automation day summary
+
+Get every meeting, mail thread and Teams conversation of the day sorted into themes, each compared
+with the last few days and weeks, on weekday evenings. Try it: inspect the host's latest run, then
+`proactive publication-list --limit 10` and look for an ID such as `day-summary-2026-09-03`.
+What you'll see: the [day summary](briefs-and-catch-up.md#day-summary), stored with the short record
+the next run compares against. It starts where the previous one stopped, so Monday's covers the
+weekend. It leaves the notification queue alone, so nothing disappears from your morning brief.
+Nothing sends. Change your mind: review a pause/edit in [your scheduler](../proactive.md).
+Your data: one summary per day stays in your private local state, with no automatic expiry. If
+something goes wrong: sources that were not fully read are named with the time they reached, and are
+read again from there next time (at most four days back). Implemented, procedure. Since 1.3.0.
 
 ### Automation week ahead
 

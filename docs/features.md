@@ -26,7 +26,7 @@ of everything you must configure on day one.
 | Engineering and community | Review GitHub/ADO work, unanswered community questions, and Teams feedback themes | [GitHub and work items](how-to/github-and-work-items.md), [community](how-to/community-and-feedback.md) |
 | Team decisions | Extract decisions, retrieve the current call, retain supersession history, and audit unresolved records | [Decision log](how-to/decision-log.md) |
 | Memory and learning | Review capture, recall context, correct or forget records, propose scoped lessons, and reflect on selected checkpoints | [Semantic memory](how-to/semantic-memory.md), [controls](how-to/memory-controls-and-learning.md), [Dream](how-to/dream.md) |
-| Proactive operation | Run the six scheduled routines and distinguish source coverage, local output, delivery, and human review | [Automation and health](how-to/automation-health.md), [deployment](proactive.md) |
+| Proactive operation | Run the seven scheduled routines and distinguish source coverage, local output, delivery, and human review | [Automation and health](how-to/automation-health.md), [deployment](proactive.md) |
 
 Each linked guide explains prerequisites, example requests, expected results, approval boundaries,
 and recovery. The index below lists the individual capabilities; the sections after it explain
@@ -57,6 +57,7 @@ is currently blocked on an external condition) or `planned` (not yet built).
 | `plugin-install` | Add desktop Margo's skills and persona to GitHub Copilot CLI, Claude Code or Codex from the repository's own marketplace | Optional | procedure | [Install Margo as a plugin](getting-started.md#or-as-a-plugin-copilot-cli-claude-code-or-codex) |
 | `automation-ambient` | Run a daily ambient scan for commitment aging, relationship drift and stale PRs, queued for the next anchor, never interrupting | Implemented | procedure | [Get a quiet daily scan for slow-moving drift](how-to/automation-health.md#automation-ambient) |
 | `automation-commitments` | Run commitment aging and render the week's ambient digest every Friday | Implemented | procedure | [Get a weekly commitments and ambient digest](how-to/automation-health.md#automation-commitments) |
+| `automation-day-summary` | Run the day summary on weekday evenings, starting where the previous one stopped | Implemented | procedure | [Get the day by theme automatically](how-to/automation-health.md#automation-day-summary) |
 | `automation-eod` | Run the end-of-day/catch-up wrap-up on weekday evenings | Implemented | procedure | [Get an end-of-day wrap-up automatically](how-to/automation-health.md#automation-eod) |
 | `automation-hourly` | Run a lightweight, usually silent hourly sweep for anything that clears the interrupt test | Implemented | procedure | [Get cheap, silent hourly checks](how-to/automation-health.md#automation-hourly) |
 | `automation-morning` | Run the full daily brief automatically on weekday mornings | Implemented | procedure | [Get the morning brief without asking for it](how-to/automation-health.md#automation-morning) |
@@ -66,7 +67,9 @@ is currently blocked on an external condition) or `planned` (not yet built).
 | `source-coverage` | Track per-source attempts, completeness, retries and checkpoints so a partial read is never mistaken for done | Implemented | runtime | [Trust that a brief actually covered its sources](how-to/automation-health.md#source-coverage) |
 | `catch-up` | Catch up on mail, meetings and Teams changes since a chosen point without re-reading everything | Implemented | procedure | [See what changed since you were away](how-to/briefs-and-catch-up.md#catch-up) |
 | `daily-brief` | Get a bounded, cited brief of today's calendar, mail and Teams, with priorities and suggested next steps | Implemented | procedure | [Know what needs attention today](how-to/briefs-and-catch-up.md#daily-brief) |
+| `day-summary` | Get every meeting, mail thread and Teams conversation of the day sorted into themes, each compared with the last few days and weeks | Implemented | procedure | [See what the whole day added up to](how-to/briefs-and-catch-up.md#day-summary) |
 | `end-of-day` | Wrap up the day: what got resolved, what rolls to tomorrow, and what you committed to today | Implemented | procedure | [Close the day without dropping anything](how-to/briefs-and-catch-up.md#end-of-day) |
+| `theme-history` | Follow a theme across stored day summaries: each change with its date and links, and what is still open | Implemented | procedure | [See how one topic got to where it is](how-to/briefs-and-catch-up.md#theme-history) |
 | `calendar-hygiene` | Quantify optional hours, fragmentation and agenda-less meetings, and name the specific ones worth cutting | Implemented | procedure | [See what your calendar actually costs you](how-to/calendar-management.md#calendar-hygiene) |
 | `calendar-reschedule` | Reschedule or cancel a specific occurrence, showing who is affected before anything changes | Implemented | procedure | [Move a meeting without making a mess](how-to/calendar-management.md#calendar-reschedule) |
 | `calendar-rsvp` | Classify pending invitations against your standing rules and calendar conflicts, with a recommended response for each | Implemented | procedure | [Triage invitations quickly](how-to/calendar-management.md#calendar-rsvp) |

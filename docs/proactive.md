@@ -72,6 +72,7 @@ matter and run `./tools/gen-automations-docs.sh --write`.
 | Automation | Tier | When | Routine | Wrapper |
 |---|---|---|---|---|
 | Commitments and ambient digest | anchor | Friday 16:00 | `follow-through.md + ambient digest` | `commitments` |
+| Day summary | anchor | Weekdays 18:30 | `day-summary.md` | `day` |
 | EOD wrap-up | anchor | Weekdays 17:45 | `daily-brief.md § Catch-up` | `eod` |
 | Morning brief | anchor | Weekdays 06:00 | `daily-brief.md (full)` | `brief` |
 | Week ahead | anchor | Sunday 17:00 | `daily-brief.md § Week ahead` | `week` |

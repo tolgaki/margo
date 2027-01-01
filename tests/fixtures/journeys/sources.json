@@ -55,6 +55,68 @@
         }
       ]
     },
+    "day-summary-v1": {
+      "version": "day-summary-v1",
+      "sources": [
+        {
+          "id": "day:previous-record",
+          "kind": "stored-output",
+          "output_id": "day-summary-2026-09-02",
+          "theme": "cedar-launch-date",
+          "state": "Fictional Cedar launch is 17 September.",
+          "link": "https://example.com/mail/1"
+        },
+        {
+          "id": "calendar:day-launch-review",
+          "kind": "calendar-occurrence",
+          "revision": "c1",
+          "start": "2026-09-03T17:00:00Z",
+          "end": "2026-09-03T17:30:00Z",
+          "subject": "Cedar launch review",
+          "notes": "Rafa moved the fictional launch to 24 September."
+        },
+        {
+          "id": "calendar:day-vendor-call",
+          "kind": "calendar-occurrence",
+          "revision": "c1",
+          "start": "2026-09-03T22:00:00Z",
+          "end": "2026-09-03T22:30:00Z",
+          "subject": "Cedar vendor call",
+          "notes_status": "pending"
+        },
+        {
+          "id": "mail:day-security",
+          "kind": "mail",
+          "revision": "m1",
+          "from": "rafa@example.com",
+          "subject": "Security review is late",
+          "received_at": "2026-09-03T18:10:00Z",
+          "summary": "The fictional vendor review finishes next week."
+        },
+        {
+          "id": "mail:day-newsletter",
+          "kind": "mail",
+          "revision": "m1",
+          "from": "news@example.com",
+          "subject": "Weekly digest",
+          "received_at": "2026-09-03T15:00:00Z",
+          "summary": "Automated newsletter."
+        },
+        {
+          "id": "teams:day-chat",
+          "kind": "teams-thread",
+          "revision": "t1",
+          "summary": "Ines asks who signs off the fictional security review."
+        },
+        {
+          "id": "teams:day-channel",
+          "kind": "teams-source",
+          "revision": "t1",
+          "status": "partial",
+          "summary": "One fictional channel was not read within the call budget."
+        }
+      ]
+    },
     "mail-triage-v1": {
       "version": "mail-triage-v1",
       "sources": [

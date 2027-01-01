@@ -406,6 +406,107 @@
       ]
     },
     {
+      "id": "day-summary",
+      "name": "See what the whole day added up to",
+      "user_goal": "Get every meeting, mail thread and Teams conversation of the day sorted into themes, each compared with the last few days and weeks",
+      "availability": "implemented",
+      "implementation_kind": "procedure",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Configured Work IQ MCP connection",
+        "Explicit account configured via margo_store.py init, to keep earlier days for comparison"
+      ],
+      "surfaces": [
+        "cli",
+        "scheduled"
+      ],
+      "approval": "Read-only; the summary and its record are stored privately, and any resulting action needs its own approval",
+      "guide": {
+        "path": "docs/how-to/briefs-and-catch-up.md",
+        "anchor": "day-summary"
+      },
+      "sources": [
+        "skills/chief-of-staff/references/day-summary.md"
+      ],
+      "router_refs": [
+        {
+          "path": "skills/chief-of-staff/SKILL.md",
+          "label": "Day summary"
+        }
+      ],
+      "automation_refs": [
+        "automations/day-summary.md"
+      ],
+      "cli_refs": [
+        {
+          "path": "skills/chief-of-staff/scripts/proactive_state.py",
+          "commands": [
+            "publication-list",
+            "publication-show",
+            "publication-record",
+            "coverage-start"
+          ]
+        }
+      ],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "day-summary"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "Not yet tried against a live Microsoft 365 account",
+        "Work IQ returns at most 10 chat messages a call and has no single feed of channel messages; channels beyond the call budget are named, not read",
+        "Meeting notes can appear up to four hours after a meeting; late ones are added to the next summary",
+        "Until earlier days are stored, the comparison comes from search and is labeled as such"
+      ]
+    },
+    {
+      "id": "theme-history",
+      "name": "See how one topic got to where it is",
+      "user_goal": "Follow a theme across stored day summaries: each change with its date and links, and what is still open",
+      "availability": "implemented",
+      "implementation_kind": "procedure",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Stored day summaries for the period"
+      ],
+      "surfaces": [
+        "cli"
+      ],
+      "approval": "Read-only",
+      "guide": {
+        "path": "docs/how-to/briefs-and-catch-up.md",
+        "anchor": "theme-history"
+      },
+      "sources": [
+        "skills/chief-of-staff/references/day-summary.md"
+      ],
+      "router_refs": [
+        {
+          "path": "skills/chief-of-staff/SKILL.md",
+          "label": "Theme history"
+        }
+      ],
+      "automation_refs": [],
+      "cli_refs": [
+        {
+          "path": "skills/chief-of-staff/scripts/proactive_state.py",
+          "commands": [
+            "publication-list",
+            "publication-show"
+          ]
+        }
+      ],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "theme-history"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "Only as complete as the stored day summaries; days without one are named"
+      ]
+    },
+    {
       "id": "week-ahead",
       "name": "Prepare for what next week actually needs",
       "user_goal": "See the shape of next week: load, prep debt, focus time, conflicts and what's due, while there's still time to act",
@@ -2187,6 +2288,49 @@
       "maintainer_role": "Margo maintainers",
       "limitations": [
         "The anchor owns one leased batch; the underlying routine must not drain it again",
+        "The schedule itself lives only in automations/*.md front matter"
+      ]
+    },
+    {
+      "id": "automation-day-summary",
+      "name": "Get the day by theme automatically",
+      "user_goal": "Run the day summary on weekday evenings, starting where the previous one stopped",
+      "availability": "implemented",
+      "implementation_kind": "procedure",
+      "since_version": "1.3.0",
+      "prerequisites": [
+        "Explicit account configured via margo_store.py init"
+      ],
+      "surfaces": [
+        "cli",
+        "scheduled"
+      ],
+      "approval": "Unattended runs never send, post, RSVP or change a work item under any standing grant",
+      "guide": {
+        "path": "docs/how-to/automation-health.md",
+        "anchor": "automation-day-summary"
+      },
+      "sources": [
+        "automations/day-summary.md",
+        "skills/chief-of-staff/references/proactive.md"
+      ],
+      "router_refs": [
+        {
+          "path": "skills/chief-of-staff/SKILL.md",
+          "label": "Proactive / scheduled"
+        }
+      ],
+      "automation_refs": [
+        "automations/day-summary.md"
+      ],
+      "cli_refs": [],
+      "canvas_refs": [],
+      "scenario_ids": [
+        "automation-day-summary"
+      ],
+      "maintainer_role": "Margo maintainers",
+      "limitations": [
+        "It owns no queue batch, so queued items stay for the morning brief",
         "The schedule itself lives only in automations/*.md front matter"
       ]
     },

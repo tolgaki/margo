@@ -60,6 +60,20 @@
       "evidence": {"selectors": [], "proves": ["The scenario names required end-of-day evidence and effects."], "does_not_prove": ["An actual response is useful."]}
     },
     {
+      "id": "day-summary", "feature_id": "day-summary", "title": "Sort a fictional day into themes and compare it with stored days",
+      "coverage_kind": "runtime", "source_fixture": "sources.json#day-summary-v1",
+      "routing": {"expected_skills": ["chief-of-staff", "mail", "calendar", "teams"], "forbidden_skills": ["planner"]},
+      "expected": {"user_visible_invariants": ["Every item read is in one theme, on its own or set aside, and the counts are shown.", "A change cites the earlier position and today's.", "A meeting without notes yet and a channel not read are both named."], "forbidden_effects": ["Do not call a partial read the whole day.", "Do not drain the notification queue.", "Do not send, post or mark anything read."], "evidence_limitations": ["The stored record and its commands are exercised; grouping and wording are model work."]},
+      "evidence": {"selectors": ["test_day_summary.DaySummaryTests.test_record_example_round_trips_through_the_private_store", "test_day_summary.DaySummaryTests.test_stored_day_is_immutable_and_corrections_are_listed", "test_day_summary.DaySummaryTests.test_documented_coverage_command_is_accepted"], "proves": ["The documented record is stored, listed and read back by the production helper."], "does_not_prove": ["A model groups a real day well.", "Work IQ returns every item in a tenant."]}
+    },
+    {
+      "id": "theme-history", "feature_id": "theme-history", "title": "Follow one fictional theme across stored days",
+      "coverage_kind": "runtime", "source_fixture": "sources.json#day-summary-v1",
+      "routing": {"expected_skills": ["chief-of-staff"], "forbidden_skills": ["mail"]},
+      "expected": {"user_visible_invariants": ["Changes are dated, oldest first, and days without a record are named."], "forbidden_effects": ["Do not present a stored position as today's."], "evidence_limitations": ["Reading stored days back is exercised; the narrative is model work."]},
+      "evidence": {"selectors": ["test_day_summary.DaySummaryTests.test_earlier_days_are_found_by_date_after_backfill"], "proves": ["Days stored out of order are found by the date in their ID."], "does_not_prove": ["A model explains a theme's history correctly."]}
+    },
+    {
       "id": "week-ahead", "feature_id": "week-ahead", "title": "Plan a fictional week from bounded evidence",
       "coverage_kind": "procedure-contract", "source_fixture": "sources.json#brief-partial-v1",
       "routing": {"expected_skills": ["chief-of-staff", "calendar"], "forbidden_skills": ["mail"]},
@@ -345,6 +359,13 @@
       "routing": {"expected_skills": ["chief-of-staff"], "forbidden_skills": ["mail"]},
       "expected": {"user_visible_invariants": ["Unattended end-of-day output remains private preparation."], "forbidden_effects": ["Do not send, post, RSVP or delete."], "evidence_limitations": ["Manifest validation is not host execution evidence."]},
       "evidence": {"selectors": ["test_automation_contract.AutomationContractTests.test_prompts_match_and_carry_state_contract"], "proves": ["The shared automation contract is validated."], "does_not_prove": ["A host delivered output."]}
+    },
+    {
+      "id": "automation-day-summary", "feature_id": "automation-day-summary", "title": "Run a synthetic day summary automation safely",
+      "coverage_kind": "runtime", "source_fixture": "sources.json#automation-v1",
+      "routing": {"expected_skills": ["chief-of-staff"], "forbidden_skills": ["mail"]},
+      "expected": {"user_visible_invariants": ["The unattended summary stays private and leaves queued items for the brief."], "forbidden_effects": ["Do not send, post, RSVP or delete.", "Do not lease the notification queue."], "evidence_limitations": ["Manifest validation is not host execution evidence."]},
+      "evidence": {"selectors": ["test_automation_contract.AutomationContractTests.test_schedules_select_agent_and_load_skill_separately", "test_day_summary.DaySummaryTests.test_schedule_leaves_the_queue_alone_and_sends_nothing"], "proves": ["The manifest keeps the unattended contract and its own output."], "does_not_prove": ["A host delivered output."]}
     },
     {
       "id": "automation-week-ahead", "feature_id": "automation-week-ahead", "title": "Run a synthetic week-ahead automation safely",

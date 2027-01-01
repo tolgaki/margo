@@ -60,7 +60,7 @@ class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_has_exactly_83_features_matching_the_shared_contract(self):
         catalog = load_real_catalog()
         ids = [f["id"] for f in catalog["features"]]
-        self.assertEqual(len(ids), 83)
+        self.assertEqual(len(ids), 86)
         self.assertEqual(set(ids), set(fc.EXPECTED_FEATURE_IDS))
         self.assertEqual(len(ids), len(set(ids)), "duplicate feature id present")
 
@@ -444,7 +444,7 @@ class DiscoveryTests(unittest.TestCase):
         files = fc.discover_automation_files()
         self.assertIn("automations/morning-brief.md", files)
         self.assertNotIn("automations/README.md", files)
-        self.assertEqual(len(files), 6)
+        self.assertEqual(len(files), 7)
 
     def test_discover_cli_commands_finds_known_subcommands(self):
         errors = []

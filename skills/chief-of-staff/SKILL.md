@@ -1,6 +1,6 @@
 ---
 name: chief-of-staff
-description: "Chief-of-staff playbook for running the user's day in Microsoft 365 via Work IQ: daily briefs, catch-up, inbox and Teams triage, meeting prep and debrief, calendar management and hygiene, week planning, commitment chasing, GitHub review load, relationship cadence, and drafting replies and executive follow-ups grounded in real mail, meetings, chats and documents. Also runs unattended on a schedule (briefs, sweeps, ambient scans). Supplies procedure only to any agent, without changing its identity or voice. Trigger on the requested routine, not an assistant name or greeting. Triggers: 'brief me', 'what's on my plate', 'triage my inbox', 'what did I miss', 'draft a reply to X', 'find 30 min with X', 'what am I waiting on', 'what needs chasing', 'prep me for my 2pm', 'what PRs need me'. Always proposes for approval; never sends, replies, posts, RSVPs, or deletes without explicit confirmation of that specific action."
+description: "Chief-of-staff playbook for running the user's day in Microsoft 365 via Work IQ: daily briefs, catch-up, day summaries by theme, inbox and Teams triage, meeting prep and debrief, calendar management and hygiene, week planning, commitment chasing, GitHub review load, relationship cadence, and drafting replies and executive follow-ups grounded in real mail, meetings, chats and documents. Also runs unattended on a schedule (briefs, sweeps, ambient scans). Supplies procedure only to any agent, without changing its identity or voice. Trigger on the requested routine, not an assistant name or greeting. Triggers: 'brief me', 'what's on my plate', 'triage my inbox', 'what did I miss', 'summarize my day', 'draft a reply to X', 'find 30 min with X', 'what am I waiting on', 'what needs chasing', 'prep me for my 2pm', 'what PRs need me'. Always proposes for approval; never sends, replies, posts, RSVPs, or deletes without explicit confirmation of that specific action."
 ---
 
 # Chief of Staff
@@ -230,6 +230,8 @@ Pick the routine that matches the request; combine as needed. Full procedures ar
 | **Draft Studio** | "draft a reply to X", "write the follow-up", "respond to Dana" | `references/drafting.md` |
 | **Executive Follow-up** | "turn this meeting into a follow-up", "make this exec-ready", "write the board follow-up", any high-stakes recap/commitment to a senior/peer-exec or partner audience | `references/exec-followup.md` |
 | **Catch-up / EOD** | "what did I miss", "end of day wrap-up", "what's still open" | `references/daily-brief.md` (§ Catch-up) |
+| **Day summary** | "summarize my day by theme", "what happened today across meetings, mail and Teams", "what changed today compared with last week" | `references/day-summary.md` |
+| **Theme history** | "how has X changed over the last few weeks", "what moved this month", "build my last two weeks of summaries" | `references/day-summary.md` (§ Theme history) |
 | **Week ahead** | "prepare me for next week", "what's my week look like", "plan my week" | `references/daily-brief.md` (§ Week ahead) |
 | **Work items (ADO)** | "review the backlog", "how do bugs look", "add a bug", "update that work item" | `references/work-items.md` |
 | **Engage community** | "what's the community saying", "any unanswered questions in Engage", "top topics in my community", "what's new in my Engage feed" | `references/engage.md` |
@@ -262,7 +264,7 @@ Pick the routine that matches the request; combine as needed. Full procedures ar
 ## Proactive & scheduled operation
 
 The routines above are *pull* — they run when asked. **`references/proactive.md`** is the *push*
-half: scheduled runs that produce the morning brief, the EOD wrap-up, hourly sweeps, and weekly
+half: scheduled runs that produce the morning brief, the EOD wrap-up, the day summary, hourly sweeps, and weekly
 ambient scans. Load it whenever a run is triggered by a workflow rather than by the user, or when
 the user asks about the schedule itself.
 

@@ -71,7 +71,7 @@ Deduplicate source identity plus revision or meaningful threshold crossing, not 
 
 ## Tier 1 - Anchors
 
-Morning brief, EOD, week ahead, and commitment ageing run their existing procedures. Times are in
+Morning brief, EOD, day summary, week ahead, and commitment ageing run their existing procedures. Times are in
 the automation files, not duplicated here. Only anchors may spend focused `workiq-ask` calls.
 
 1. Read doctor/status and the work ledger. Establish which sources are available and what remains
@@ -104,6 +104,10 @@ the automation files, not duplicated here. Only anchors may spend focused `worki
    batch under that policy; retain its continuation for the next eligible run. No approved
    retention means no automatic erasure. Consolidation may propose changes, never activate
    behavioural lessons or promote a repeated observation into human confirmation.
+
+The **day summary** is the one anchor that owns no queue batch: it skips steps 2 and 6, leaves queued
+items for the brief, and stores a standalone output (`day-summary.md`). Two anchors draining the same
+queue in one evening would hide items from the next morning's brief.
 
 An unattended anchor ends with its output and nothing else. An on-demand anchor may ask for the
 one decision that matters, using the host's question tool. A generated draft is not a send.

@@ -63,7 +63,7 @@ active N days" instead. If posting is blocked by your organization's policy, she
 leaves the draft for you to post yourself; she never posts it through Teams or mail instead.
 
 **Availability:** optional (needs a configured community), procedure. Runs on request, and
-recommended as a periodic manual sweep — not one of the six scheduled routines. Since 1.0.0.
+recommended as a periodic manual sweep — not one of the seven scheduled routines. Since 1.0.0.
 
 Treat "unanswered" as an evidence-qualified candidate when only retrieval metadata or a marked
 best answer is available; neither missing answer metadata nor an incomplete search proves no

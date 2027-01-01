@@ -73,6 +73,11 @@ Only 1.0.0 has a release tag; 1.1.0 and 1.2.0 shipped on `main` without one.
 
 ### Desktop Margo
 
+- **Day summary and theme history.** "Summarize my day by theme" reads every meeting, mail thread and Teams
+  conversation of the day, sorts them into at most seven themes and says what is different from the last few days
+  and weeks, with a link to both the earlier position and today's. "How has X changed over the last few weeks"
+  follows one theme across the stored days. A new weekday schedule (`automations/day-summary.md`, verb `day`) is
+  off until you enable it. It leaves the notification queue to the morning brief. Not yet tried in a tenant.
 - **A plugin** for GitHub Copilot CLI and Claude Code (skills and persona) and OpenAI Codex (skills only; not yet
   tested): the repository is its own marketplace (`/plugin marketplace add tolgaki/margo`,
   `/plugin install margo@margo`). Personal files can live in `~/.copilot/margo/`, outside the plugin.
